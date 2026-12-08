@@ -1,5 +1,7 @@
 # Huequitas Trust
 
+**Repositorio:** https://github.com/0xJ3an/huequitas-trust
+
 Implementación de la tesis **"Implementación de una metodología de ciberseguridad asistida por inteligencia artificial para la detección de reseñas fraudulentas y la trazabilidad forense de interacciones de usuarios en plataformas web: caso de estudio en Huequitas.com"** (UDLA, Ingeniería de Ciberseguridad).
 
 El proyecto incluye un **servidor MCP** de solo lectura, un **servicio analítico** (IA vía API + modelo logístico interpretable), un **rastreador** de eventos, un **registro forense encadenado con SHA‑256** y un **panel de monitorización** en Next.js + Tailwind.

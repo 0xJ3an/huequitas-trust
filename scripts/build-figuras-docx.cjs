@@ -81,6 +81,7 @@ body.push(new Paragraph({ heading: HeadingLevel.TITLE, alignment: AlignmentType.
 body.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [new TextRun({ text: "Huequitas Trust · capturas con título y nota (APA 7) · 07/12/2026", italics: true })] }));
 body.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun("Instrucciones para insertar las figuras")] }));
 const instr = [
+  "Repositorio del código fuente (para el anexo): https://github.com/0xJ3an/huequitas-trust",
   "Este archivo acompaña a «Documento_Capstone_Sexto_Avance_Desarrollo_Del_Proyecto.docx». Cada figura indica en qué apartado va y, cuando corresponde, qué figura actual reemplaza.",
   "Formato APA 7: «Figura N» en negrita; en la línea siguiente, el título en cursiva; después, la imagen; debajo, «Nota.» en cursiva seguida del texto.",
   "La numeración es la propuesta para el cuerpo del documento. Las figuras actuales de los anexos (14, 15 y 16) se renumeran después de las del cuerpo.",

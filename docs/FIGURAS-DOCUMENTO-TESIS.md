@@ -180,3 +180,11 @@ Se recomienda un anexo «Fragmentos de código del prototipo». Si el reglamento
 - **6.2.5.** El modelo vigente es lr‑v3. La validación es agrupada por usuario/campaña y temporal, los coeficientes son no negativos y la calibración es de Platt. Las referencias a «lr‑v1» en el texto del modelo deben decir «lr‑v1 (versión inicial) → lr‑v3 (vigente)».
 - **«Estado de cierre del desarrollo».** Pruebas: 31 unitarias, 21 de seguridad, 29 adversariales, 38 funcionales, 25 de moderación y 10/10 escenarios de evaluación de controles. Siguen pendientes la instalación del rastreador en la plataforma real y el conjunto piloto etiquetado por revisores.
 - **Apartados 7 y 8.** Sin figuras. Las limitaciones declaradas (datos sintéticos, umbrales provisionales, falta de piloto) y los controles nuevos aportan contenido para las conclusiones y el trabajo futuro.
+
+## 6. Repositorio del código fuente (anexo)
+
+- **Enlace:** https://github.com/0xJ3an/huequitas-trust
+- **Texto sugerido para el anexo.** «El código fuente completo del prototipo Huequitas Trust (servidor MCP, servicio analítico, panel forense, pruebas y evidencias) está disponible en el repositorio público https://github.com/0xJ3an/huequitas-trust (rama main).»
+- **Cita APA 7 sugerida para la lista de referencias.** 0xJ3an. (2026). *Huequitas Trust: metodología de ciberseguridad asistida por IA para reseñas fraudulentas* [Código fuente]. GitHub. https://github.com/0xJ3an/huequitas-trust
+- **Contenido.** `apps/mcp-server` (servidor MCP), `apps/panel` (panel forense Next.js), `packages/core` y `packages/analyzer` (registro, modelo y análisis), `scripts/` (entrenamiento, pruebas y capturas) y `docs/` (capturas, resultados y guías).
+- **No se incluyen** credenciales ni bases de datos: las variables de producción viven solo en Railway y en archivos `.env` excluidos del repositorio (ver `.env.example`).
