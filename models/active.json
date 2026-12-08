@@ -1,0 +1,828 @@
+{
+  "model_version": "lr-v3",
+  "preprocessing_version": "prep-v2",
+  "feature_names": [
+    "x1_text_similarity",
+    "x2_extreme_polarity",
+    "x3_text_rating_inconsistency",
+    "x4_recent_account_risk",
+    "x5_abnormal_review_frequency",
+    "x6_session_behavior_risk",
+    "x7_business_activity_concentration",
+    "x8_account_relationship_signal",
+    "x9_generated_text_likelihood"
+  ],
+  "intercept": -1.081176,
+  "coefficients": [
+    0,
+    0.57578,
+    0.394764,
+    0.328077,
+    0,
+    1.531774,
+    0.227919,
+    0.431234,
+    0.881279
+  ],
+  "means": [
+    0.649134,
+    0.420095,
+    0.27494,
+    0.298018,
+    0.279389,
+    0.288689,
+    0.158269,
+    0.797139,
+    0.224299
+  ],
+  "stds": [
+    0.255248,
+    0.381724,
+    0.266083,
+    0.410492,
+    0.195646,
+    0.36735,
+    0.078852,
+    0.089165,
+    0.351833
+  ],
+  "metrics": {
+    "n": 131,
+    "positives": 42,
+    "threshold_ipr": 60,
+    "tp": 36,
+    "fp": 2,
+    "tn": 87,
+    "fn": 6,
+    "accuracy": 0.9389,
+    "precision": 0.9474,
+    "recall": 0.8571,
+    "f1": 0.9,
+    "auc": 0.9642,
+    "brier": 0.0516,
+    "calibration": [
+      {
+        "bin": "0.0–0.2",
+        "mean_predicted": 0.056,
+        "observed_rate": 0.059,
+        "n": 85
+      },
+      {
+        "bin": "0.2–0.4",
+        "mean_predicted": 0.273,
+        "observed_rate": 0,
+        "n": 7
+      },
+      {
+        "bin": "0.4–0.6",
+        "mean_predicted": 0.532,
+        "observed_rate": 1,
+        "n": 1
+      },
+      {
+        "bin": "0.6–0.8",
+        "mean_predicted": 0.665,
+        "observed_rate": 0.75,
+        "n": 4
+      },
+      {
+        "bin": "0.8–1.0",
+        "mean_predicted": 0.946,
+        "observed_rate": 0.971,
+        "n": 34
+      }
+    ],
+    "per_level": [
+      {
+        "level": "none",
+        "n": 85,
+        "positive_rate": 0.059
+      },
+      {
+        "level": "low",
+        "n": 7,
+        "positive_rate": 0
+      },
+      {
+        "level": "medium",
+        "n": 1,
+        "positive_rate": 1
+      },
+      {
+        "level": "high",
+        "n": 7,
+        "positive_rate": 0.857
+      },
+      {
+        "level": "critical",
+        "n": 31,
+        "positive_rate": 0.968
+      }
+    ]
+  },
+  "training_config": {
+    "seed": 20260,
+    "learning_rate": 0.1,
+    "epochs": 3000,
+    "l2": 0.01,
+    "class_weight": "none",
+    "split": [
+      0.65,
+      0.18,
+      0.17
+    ],
+    "nonnegative": true,
+    "solver": "batch-gradient-descent",
+    "library": "huequitas-core",
+    "n_train": 131,
+    "loss": "J(β) = −(1/N)Σ[y ln p̂ + (1−y) ln(1−p̂)] + (λ/2)Σβⱼ² (Ec. 28)",
+    "final_loss": 0.174381,
+    "init": "β = 0",
+    "stopping": "épocas fijas",
+    "calibration": {
+      "method": "Platt (fuera de pliegue, por usuario)",
+      "a": 0.916498,
+      "b": -0.099674,
+      "folded_into_coefficients": true
+    },
+    "uncalibrated": {
+      "intercept": -1.070927,
+      "coefficients": [
+        0,
+        0.628239,
+        0.430731,
+        0.357968,
+        0,
+        1.671334,
+        0.248685,
+        0.470524,
+        0.961572
+      ]
+    },
+    "validation_report": {
+      "created_at": "2026-12-06T04:40:26.443Z",
+      "n": 131,
+      "positives": 42,
+      "groups": 73,
+      "unconstrained": {
+        "user": {
+          "scheme": "5 pliegues por usuario/campaña",
+          "folds": [
+            {
+              "fold": "usuario/campaña 1/5",
+              "n_train": 97,
+              "n_test": 34,
+              "positives_test": 16,
+              "auc": 0.9271,
+              "f1": 0.5455,
+              "precision": 1,
+              "recall": 0.375,
+              "brier": 0.1732,
+              "log_loss": 0.55,
+              "ece": 0.2127
+            },
+            {
+              "fold": "usuario/campaña 2/5",
+              "n_train": 110,
+              "n_test": 21,
+              "positives_test": 3,
+              "auc": 0.963,
+              "f1": 0.6667,
+              "precision": 0.6667,
+              "recall": 0.6667,
+              "brier": 0.08,
+              "log_loss": 0.2506,
+              "ece": 0.1074
+            },
+            {
+              "fold": "usuario/campaña 3/5",
+              "n_train": 109,
+              "n_test": 22,
+              "positives_test": 6,
+              "auc": 1,
+              "f1": 0.9091,
+              "precision": 1,
+              "recall": 0.8333,
+              "brier": 0.0179,
+              "log_loss": 0.0918,
+              "ece": 0.0795
+            },
+            {
+              "fold": "usuario/campaña 4/5",
+              "n_train": 97,
+              "n_test": 34,
+              "positives_test": 14,
+              "auc": 0.9679,
+              "f1": 0.963,
+              "precision": 1,
+              "recall": 0.9286,
+              "brier": 0.0356,
+              "log_loss": 0.1517,
+              "ece": 0.042
+            },
+            {
+              "fold": "usuario/campaña 5/5",
+              "n_train": 111,
+              "n_test": 20,
+              "positives_test": 3,
+              "auc": 0.5098,
+              "f1": 0,
+              "precision": 0,
+              "recall": 0,
+              "brier": 0.1622,
+              "log_loss": 0.5234,
+              "ece": 0.1635
+            }
+          ],
+          "mean": {
+            "auc": 0.8736,
+            "f1": 0.6169,
+            "precision": 0.7333,
+            "recall": 0.5607,
+            "brier": 0.0938,
+            "ece": 0.121
+          },
+          "sd": {
+            "auc": 0.205,
+            "f1": 0.3851
+          }
+        },
+        "temporal": {
+          "scheme": "temporal, ventana creciente (4 periodos)",
+          "folds": [
+            {
+              "fold": "P1–P1 → P2 (2026-11-28 19:44)",
+              "n_train": 29,
+              "n_test": 33,
+              "positives_test": 7,
+              "auc": 0.7582,
+              "f1": 0.4444,
+              "precision": 1,
+              "recall": 0.2857,
+              "brier": 0.1455,
+              "log_loss": 0.6794,
+              "ece": 0.1455
+            },
+            {
+              "fold": "P1–P2 → P3 (2026-12-01 18:55)",
+              "n_train": 57,
+              "n_test": 33,
+              "positives_test": 16,
+              "auc": 0.921,
+              "f1": 0.9091,
+              "precision": 0.8824,
+              "recall": 0.9375,
+              "brier": 0.0932,
+              "log_loss": 0.6677,
+              "ece": 0.1626
+            },
+            {
+              "fold": "P1–P3 → P4 (2026-12-03 00:42)",
+              "n_train": 90,
+              "n_test": 33,
+              "positives_test": 18,
+              "auc": 1,
+              "f1": 0.9412,
+              "precision": 1,
+              "recall": 0.8889,
+              "brier": 0.0313,
+              "log_loss": 0.1275,
+              "ece": 0.082
+            }
+          ],
+          "mean": {
+            "auc": 0.8931,
+            "f1": 0.7649,
+            "precision": 0.9608,
+            "recall": 0.704,
+            "brier": 0.09,
+            "ece": 0.13
+          },
+          "sd": {
+            "auc": 0.1233,
+            "f1": 0.278
+          }
+        }
+      },
+      "constrained": {
+        "user": {
+          "scheme": "5 pliegues por usuario/campaña",
+          "folds": [
+            {
+              "fold": "usuario/campaña 1/5",
+              "n_train": 97,
+              "n_test": 34,
+              "positives_test": 16,
+              "auc": 1,
+              "f1": 1,
+              "precision": 1,
+              "recall": 1,
+              "brier": 0.0091,
+              "log_loss": 0.0661,
+              "ece": 0.0608
+            },
+            {
+              "fold": "usuario/campaña 2/5",
+              "n_train": 110,
+              "n_test": 21,
+              "positives_test": 3,
+              "auc": 0.963,
+              "f1": 0.6667,
+              "precision": 0.6667,
+              "recall": 0.6667,
+              "brier": 0.08,
+              "log_loss": 0.2507,
+              "ece": 0.1074
+            },
+            {
+              "fold": "usuario/campaña 3/5",
+              "n_train": 109,
+              "n_test": 22,
+              "positives_test": 6,
+              "auc": 1,
+              "f1": 0.9091,
+              "precision": 1,
+              "recall": 0.8333,
+              "brier": 0.0154,
+              "log_loss": 0.0874,
+              "ece": 0.0773
+            },
+            {
+              "fold": "usuario/campaña 4/5",
+              "n_train": 97,
+              "n_test": 34,
+              "positives_test": 14,
+              "auc": 0.9679,
+              "f1": 0.963,
+              "precision": 1,
+              "recall": 0.9286,
+              "brier": 0.0357,
+              "log_loss": 0.1514,
+              "ece": 0.0422
+            },
+            {
+              "fold": "usuario/campaña 5/5",
+              "n_train": 111,
+              "n_test": 20,
+              "positives_test": 3,
+              "auc": 0.5294,
+              "f1": 0,
+              "precision": 0,
+              "recall": 0,
+              "brier": 0.1589,
+              "log_loss": 0.5093,
+              "ece": 0.1612
+            }
+          ],
+          "mean": {
+            "auc": 0.8921,
+            "f1": 0.7078,
+            "precision": 0.7333,
+            "recall": 0.6857,
+            "brier": 0.0598,
+            "ece": 0.0898
+          },
+          "sd": {
+            "auc": 0.2035,
+            "f1": 0.4164
+          }
+        },
+        "temporal": {
+          "scheme": "temporal, ventana creciente (4 periodos)",
+          "folds": [
+            {
+              "fold": "P1–P1 → P2 (2026-11-28 19:44)",
+              "n_train": 29,
+              "n_test": 33,
+              "positives_test": 7,
+              "auc": 0.7692,
+              "f1": 0.4444,
+              "precision": 1,
+              "recall": 0.2857,
+              "brier": 0.1438,
+              "log_loss": 0.6459,
+              "ece": 0.1454
+            },
+            {
+              "fold": "P1–P2 → P3 (2026-12-01 18:55)",
+              "n_train": 57,
+              "n_test": 33,
+              "positives_test": 16,
+              "auc": 0.9467,
+              "f1": 0.9412,
+              "precision": 0.8889,
+              "recall": 1,
+              "brier": 0.0733,
+              "log_loss": 0.6083,
+              "ece": 0.1208
+            },
+            {
+              "fold": "P1–P3 → P4 (2026-12-03 00:42)",
+              "n_train": 90,
+              "n_test": 33,
+              "positives_test": 18,
+              "auc": 1,
+              "f1": 0.9412,
+              "precision": 1,
+              "recall": 0.8889,
+              "brier": 0.032,
+              "log_loss": 0.1293,
+              "ece": 0.0834
+            }
+          ],
+          "mean": {
+            "auc": 0.9053,
+            "f1": 0.7756,
+            "precision": 0.963,
+            "recall": 0.7249,
+            "brier": 0.083,
+            "ece": 0.1165
+          },
+          "sd": {
+            "auc": 0.1208,
+            "f1": 0.2868
+          }
+        }
+      },
+      "chosen": "constrained",
+      "choice_reason": "Monótono (βⱼ ≥ 0): AUC por usuario 0.892 vs 0.874 sin restricción; se elige por interpretabilidad (cada xⱼ es una señal de riesgo).",
+      "coefficients": [
+        {
+          "key": "x1_text_similarity",
+          "label": "Similitud textual elevada",
+          "beta": -0.0255,
+          "univariate_r": 0.254,
+          "univariate_auc": 0.688,
+          "max_collinearity": {
+            "with": "x8_account_relationship_signal",
+            "r": 0.61
+          },
+          "fold_positive_share": 0.4,
+          "fold_mean": -0.011,
+          "fold_sd": 0.1678,
+          "missing_rate": 0.008,
+          "diagnosis": "Negativo pequeño e inestable entre pliegues: efecto indistinguible de cero (ruido muestral)."
+        },
+        {
+          "key": "x2_extreme_polarity",
+          "label": "Polaridad/lenguaje extremo",
+          "beta": 0.6299,
+          "univariate_r": 0.554,
+          "univariate_auc": 0.834,
+          "max_collinearity": {
+            "with": "x9_generated_text_likelihood",
+            "r": 0.571
+          },
+          "fold_positive_share": 1,
+          "fold_mean": 0.6327,
+          "fold_sd": 0.145,
+          "missing_rate": 0,
+          "diagnosis": "Signo coherente con la definición de la señal (aumenta la prioridad)."
+        },
+        {
+          "key": "x3_text_rating_inconsistency",
+          "label": "Incoherencia texto–calificación",
+          "beta": 0.4358,
+          "univariate_r": 0.23,
+          "univariate_auc": 0.551,
+          "max_collinearity": {
+            "with": "x5_abnormal_review_frequency",
+            "r": 0.388
+          },
+          "fold_positive_share": 1,
+          "fold_mean": 0.4312,
+          "fold_sd": 0.1002,
+          "missing_rate": 0,
+          "diagnosis": "Signo coherente con la definición de la señal (aumenta la prioridad)."
+        },
+        {
+          "key": "x4_recent_account_risk",
+          "label": "Cuenta reciente",
+          "beta": 0.3643,
+          "univariate_r": 0.563,
+          "univariate_auc": 0.855,
+          "max_collinearity": {
+            "with": "x6_session_behavior_risk",
+            "r": 0.582
+          },
+          "fold_positive_share": 1,
+          "fold_mean": 0.3963,
+          "fold_sd": 0.2186,
+          "missing_rate": 0,
+          "diagnosis": "Signo coherente con la definición de la señal (aumenta la prioridad)."
+        },
+        {
+          "key": "x5_abnormal_review_frequency",
+          "label": "Frecuencia de publicación anómala",
+          "beta": -0.0461,
+          "univariate_r": 0.323,
+          "univariate_auc": 0.586,
+          "max_collinearity": {
+            "with": "x3_text_rating_inconsistency",
+            "r": 0.388
+          },
+          "fold_positive_share": 0.6,
+          "fold_mean": -0.1036,
+          "fold_sd": 0.291,
+          "missing_rate": 0,
+          "diagnosis": "Negativo pequeño e inestable entre pliegues: efecto indistinguible de cero (ruido muestral)."
+        },
+        {
+          "key": "x6_session_behavior_risk",
+          "label": "Sesión incompatible con uso habitual",
+          "beta": 1.6757,
+          "univariate_r": 0.857,
+          "univariate_auc": 0.979,
+          "max_collinearity": {
+            "with": "x9_generated_text_likelihood",
+            "r": 0.848
+          },
+          "fold_positive_share": 1,
+          "fold_mean": 1.6283,
+          "fold_sd": 0.1365,
+          "missing_rate": 0,
+          "diagnosis": "Signo coherente con la definición de la señal (aumenta la prioridad)."
+        },
+        {
+          "key": "x7_business_activity_concentration",
+          "label": "Concentración temporal sobre el negocio",
+          "beta": 0.2458,
+          "univariate_r": 0.022,
+          "univariate_auc": 0.508,
+          "max_collinearity": {
+            "with": "x5_abnormal_review_frequency",
+            "r": -0.195
+          },
+          "fold_positive_share": 0.8,
+          "fold_mean": 0.224,
+          "fold_sd": 0.238,
+          "missing_rate": 0.038,
+          "diagnosis": "Signo coherente con la definición de la señal (aumenta la prioridad)."
+        },
+        {
+          "key": "x8_account_relationship_signal",
+          "label": "Relación/coincidencia entre cuentas",
+          "beta": 0.4929,
+          "univariate_r": 0.16,
+          "univariate_auc": 0.617,
+          "max_collinearity": {
+            "with": "x1_text_similarity",
+            "r": 0.61
+          },
+          "fold_positive_share": 1,
+          "fold_mean": 0.4729,
+          "fold_sd": 0.1312,
+          "missing_rate": 0,
+          "diagnosis": "Signo coherente con la definición de la señal (aumenta la prioridad)."
+        },
+        {
+          "key": "x9_generated_text_likelihood",
+          "label": "Texto generado o de plantilla",
+          "beta": 0.9711,
+          "univariate_r": 0.827,
+          "univariate_auc": 0.922,
+          "max_collinearity": {
+            "with": "x6_session_behavior_risk",
+            "r": 0.848
+          },
+          "fold_positive_share": 1,
+          "fold_mean": 0.9783,
+          "fold_sd": 0.1487,
+          "missing_rate": 0,
+          "diagnosis": "Signo coherente con la definición de la señal (aumenta la prioridad)."
+        }
+      ],
+      "calibration": {
+        "a": 0.916498,
+        "b": -0.099674,
+        "ece_before": 0.0534,
+        "ece_after": 0.0415,
+        "brier_before": 0.0513,
+        "brier_after": 0.0516,
+        "reliability_before": [
+          {
+            "bin": "0.0–0.2",
+            "predicted": 0.05,
+            "observed": 0.059,
+            "n": 85
+          },
+          {
+            "bin": "0.2–0.4",
+            "predicted": 0.277,
+            "observed": 0,
+            "n": 7
+          },
+          {
+            "bin": "0.4–0.6",
+            "predicted": 0.562,
+            "observed": 1,
+            "n": 1
+          },
+          {
+            "bin": "0.6–0.8",
+            "predicted": 0.702,
+            "observed": 0.75,
+            "n": 4
+          },
+          {
+            "bin": "0.8–1.0",
+            "predicted": 0.96,
+            "observed": 0.971,
+            "n": 34
+          }
+        ],
+        "reliability_after": [
+          {
+            "bin": "0.0–0.2",
+            "predicted": 0.056,
+            "observed": 0.059,
+            "n": 85
+          },
+          {
+            "bin": "0.2–0.4",
+            "predicted": 0.273,
+            "observed": 0,
+            "n": 7
+          },
+          {
+            "bin": "0.4–0.6",
+            "predicted": 0.532,
+            "observed": 1,
+            "n": 1
+          },
+          {
+            "bin": "0.6–0.8",
+            "predicted": 0.665,
+            "observed": 0.75,
+            "n": 4
+          },
+          {
+            "bin": "0.8–1.0",
+            "predicted": 0.946,
+            "observed": 0.971,
+            "n": 34
+          }
+        ]
+      }
+    },
+    "reference": {
+      "n": 131,
+      "created_at": "2026-12-06T04:40:26.448Z",
+      "features": {
+        "x1_text_similarity": {
+          "hist": [
+            0.0154,
+            0.0538,
+            0.0462,
+            0.0462,
+            0.0769,
+            0.1769,
+            0.1615,
+            0.1308,
+            0.0769,
+            0.2154
+          ],
+          "missing_rate": 0.0076
+        },
+        "x2_extreme_polarity": {
+          "hist": [
+            0.3664,
+            0,
+            0,
+            0,
+            0.313,
+            0.0229,
+            0.0458,
+            0.0305,
+            0,
+            0.2214
+          ],
+          "missing_rate": 0
+        },
+        "x3_text_rating_inconsistency": {
+          "hist": [
+            0.313,
+            0.0458,
+            0.374,
+            0.0153,
+            0.0229,
+            0.1374,
+            0,
+            0.0229,
+            0.0076,
+            0.0611
+          ],
+          "missing_rate": 0
+        },
+        "x4_recent_account_risk": {
+          "hist": [
+            0.6183,
+            0,
+            0,
+            0.0611,
+            0.0076,
+            0.0534,
+            0.0153,
+            0.0076,
+            0,
+            0.2366
+          ],
+          "missing_rate": 0
+        },
+        "x5_abnormal_review_frequency": {
+          "hist": [
+            0,
+            0,
+            0.8092,
+            0,
+            0.0916,
+            0,
+            0.0382,
+            0,
+            0.0153,
+            0.0458
+          ],
+          "missing_rate": 0
+        },
+        "x6_session_behavior_risk": {
+          "hist": [
+            0.626,
+            0.0076,
+            0,
+            0.0611,
+            0.0382,
+            0.0229,
+            0.0534,
+            0.0229,
+            0.0229,
+            0.145
+          ],
+          "missing_rate": 0
+        },
+        "x7_business_activity_concentration": {
+          "hist": [
+            0.2937,
+            0.4524,
+            0.1746,
+            0.0635,
+            0.0159,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "missing_rate": 0.0382
+        },
+        "x8_account_relationship_signal": {
+          "hist": [
+            0,
+            0,
+            0,
+            0,
+            0.0076,
+            0.0229,
+            0.0763,
+            0.3893,
+            0.4122,
+            0.0916
+          ],
+          "missing_rate": 0
+        },
+        "x9_generated_text_likelihood": {
+          "hist": [
+            0.6947,
+            0,
+            0.0076,
+            0.0076,
+            0.0153,
+            0.0153,
+            0.0763,
+            0,
+            0.1527,
+            0.0305
+          ],
+          "missing_rate": 0
+        }
+      },
+      "ipr": [
+        0.5802,
+        0.0916,
+        0.0305,
+        0,
+        0,
+        0,
+        0.0305,
+        0.0076,
+        0.0305,
+        0.229
+      ]
+    },
+    "evaluation": "fuera de pliegue (5 pliegues por usuario/campaña), probabilidades calibradas",
+    "label_sources": [
+      "synthetic"
+    ]
+  },
+  "dataset_hash": "a1fdccbab9b924dc399fe27f7511be97eb070daf524d66e3cbbabff3e9cd01bd",
+  "created_at": "2026-12-06T04:40:26.405Z"
+}

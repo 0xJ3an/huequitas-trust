@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/ecuador.ts — lectura de coloquialismos ecuatorianos (lex-es-ec-v1)</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/ecuador.ts — lectura de coloquialismos ecuatorianos (lex-es-ec-v1)</span></div><pre><span class="c"> 118</span>  <span class="k">export</span> <span class="k">function</span> analyzeEcuadorian(text: string): EcAnalysis {
+<span class="c"> 119</span>    <span class="k">const</span> normalized = normalizeEc(text);
+<span class="c"> 120</span>    <span class="k">let</span> rest = <span class="s">` ${normalized} `</span>;
+<span class="c"> 121</span>    <span class="k">const</span> expressions: EcAnalysis[<span class="s">"expressions"</span>] = [];
+<span class="c"> 122</span>    <span class="k">let</span> phrase_score = 0, phrase_hits = 0, intensifiers = 0, attenuators = 0;
+<span class="c"> 123</span>    <span class="k">for</span> (<span class="k">const</span> e <span class="k">of</span> EC_EXPRESSIONS) {
+<span class="c"> 124</span>      <span class="k">const</span> g = <span class="k">new</span> RegExp(e.re.source, <span class="s">"g"</span>);
+<span class="c"> 125</span>      <span class="k">for</span> (<span class="k">const</span> m <span class="k">of</span> rest.matchAll(g)) {
+<span class="c"> 126</span>        expressions.push({ match: m[0].trim(), gloss: e.gloss, effect: e.effect });
+<span class="c"> 127</span>        <span class="k">const</span> w = e.weight ?? 1;
+<span class="c"> 128</span>        <span class="k">if</span> (e.effect === <span class="s">"positivo"</span>) { phrase_score += w; phrase_hits++; }
+<span class="c"> 129</span>        <span class="k">else</span> <span class="k">if</span> (e.effect === <span class="s">"negativo"</span>) { phrase_score -= w; phrase_hits++; }
+<span class="c"> 130</span>        <span class="k">else</span> <span class="k">if</span> (e.effect === <span class="s">"intensificador"</span>) intensifiers++;
+<span class="c"> 131</span>        <span class="k">else</span> <span class="k">if</span> (e.effect === <span class="s">"atenuador"</span>) attenuators++;
+<span class="c"> 132</span>      }
+<span class="c"> 133</span>  <span class="c">    // Se elimina la expresión para que sus palabras sueltas no se cuenten dos veces («no vale», «nunca mas», «no ve»)</span>
+<span class="c"> 134</span>      <span class="k">if</span> (e.effect !== <span class="s">"intensificador"</span> &amp;&amp; e.effect !== <span class="s">"local"</span>) rest = rest.replace(g, <span class="s">" "</span>);
+<span class="c"> 135</span>    }
+<span class="c"> 136</span>    <span class="k">const</span> dishes = EC_DISHES.filter((d) =&gt; <span class="k">new</span> RegExp(<span class="s">`\\b${d}\\b`</span>).test(normalized));
+<span class="c"> 137</span>    <span class="k">const</span> words = normalized.split(<span class="s">" "</span>).filter(Boolean).length || 1;
+<span class="c"> 138</span>    <span class="k">return</span> {
+<span class="c"> 139</span>      lexicon_version: EC_LEXICON_VERSION, normalized, expressions, dishes,
+<span class="c"> 140</span>      dialect_density: Math.round(Math.min(1, expressions.filter((x) =&gt; x.effect !== <span class="s">"intensificador"</span>).length / words) * 1000) / 1000,
+<span class="c"> 141</span>      for_polarity: rest.replace(/\s+/g, <span class="s">" "</span>).trim(), phrase_score, phrase_hits, intensifiers, attenuators,
+<span class="c"> 142</span>    };
+<span class="c"> 143</span>  }</pre></div></body></html>

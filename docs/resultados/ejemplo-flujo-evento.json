@@ -1,0 +1,84 @@
+{
+  "1_payload_rastreador": {
+    "events": [
+      {
+        "event_id": "ded2dab7-4574-4818-a2c9-f09e464e9df5",
+        "type": "review.create",
+        "ts": "2026-11-08T06:09:28.501Z",
+        "session_token": "s-b81182fd6193d9f2eb72b133c96ead1b",
+        "user_ref": "demo-carla.tumbaco",
+        "business_ref": "seco-chivo-mary",
+        "review_ref": "demo-…",
+        "device": {
+          "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) … Chrome/156.0",
+          "tz": "America/Guayaquil",
+          "screen": "1440x900@1",
+          "lang": "es-ES",
+          "automation": false
+        },
+        "data": {
+          "rating": 5,
+          "text": "En definitiva, una experiencia culinaria excepcional…",
+          "compose_ms": 2310,
+          "keystrokes": 0,
+          "pasted": false
+        }
+      }
+    ]
+  },
+  "2_evento_normalizado_seudonimizado": {
+    "seq": 1357,
+    "event_id": "3ed593be-303f-467a-8655-05b0a0431f44",
+    "ts": "2026-11-08T06:09:09.036Z",
+    "type": "review.create",
+    "source": "tracker",
+    "user_hash": "usr_30d5b9920b4fde33",
+    "session_id": "ses_d0caa473e589e501",
+    "business_hash": "biz_f49be11b67ee3e6a",
+    "review_id": "rev_82d2e0314c8e4632",
+    "payload": {
+      "compose_ms": 113,
+      "device_hash": "dev_91282de6a9c2fe7f",
+      "keystrokes": 0,
+      "net_hash": "net_5eab1b8906ab7695",
+      "pasted": false,
+      "rating": 5,
+      "text_length": 175,
+      "text_sha256": "8e4170523ff11bb653894e4e0068659589401f92ac241a3bcaf1119837e7028f"
+    },
+    "schema_version": "evt-v1",
+    "quality": "valid",
+    "prev_hash": "e2de8fd9a835903e0e6dda200aebd1936403ccfd3ad7a1868eb0d050bff82c71",
+    "hash": "3087be61833419b9cb152e2536673b1e493be01307c18bb677014e60122d0e01"
+  },
+  "3_respuesta_servicio_analitico": {
+    "case_id": "CASE-82D2E0314C",
+    "model_version": "lr-v1",
+    "preprocessing_version": "prep-v1",
+    "threshold_version": "thr-v1",
+    "probability_suspicious": 0.7541,
+    "ipr": 75.4,
+    "priority_level": "high",
+    "model_level": "high",
+    "level_adjustment": null,
+    "main_signals": [
+      "texto generado o de plantilla"
+    ],
+    "feature_contributions": {
+      "x1_text_similarity": "decreases_priority",
+      "x2_extreme_polarity": "increases_priority",
+      "x3_text_rating_inconsistency": "increases_priority",
+      "x4_recent_account_risk": "increases_priority",
+      "x5_abnormal_review_frequency": "neutral",
+      "x6_session_behavior_risk": "decreases_priority",
+      "x7_business_activity_concentration": "decreases_priority",
+      "x8_account_relationship_signal": "decreases_priority",
+      "x9_generated_text_likelihood": "increases_priority"
+    },
+    "forensic_value": "La línea de tiempo contiene eventos suficientes para reconstruir el caso.",
+    "recommended_action": "Priorizar revisión humana y preservar línea de tiempo asociada.",
+    "decision_notice": "El IPR prioriza revisión; no confirma automáticamente fraude.",
+    "output_hash": "f06185d8158784a370defe90e9a3bee5cbfc7dd35b3be205d986602a32e3a931",
+    "analyzed_at": "2026-11-08T06:09:11.836Z"
+  }
+}

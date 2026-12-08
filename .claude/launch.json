@@ -1,0 +1,43 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mcp",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:mcp"
+      ],
+      "port": 3333,
+      "url": "http://127.0.0.1:3333"
+    },
+    {
+      "name": "panel",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:panel"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "mcp-pg",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set DATABASE_URL=postgresql://postgres:localtest@127.0.0.1:55432/trust_utf8&& npm run dev:mcp"
+      ],
+      "port": 3333,
+      "url": "http://127.0.0.1:3333"
+    },
+    {
+      "name": "panel-pg",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set DATABASE_URL=postgresql://postgres:localtest@127.0.0.1:55432/trust_utf8&& npm run dev:panel"
+      ],
+      "port": 3000
+    }
+  ]
+}

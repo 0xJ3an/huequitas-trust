@@ -1,0 +1,62 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/evidence.ts — intervalo del IPR por faltantes y calidad de la evidencia</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/evidence.ts — intervalo del IPR por faltantes y calidad de la evidencia</span></div><pre><span class="c">  35</span>  <span class="k">export</span> <span class="k">function</span> iprInterval(model: LogisticModel, a: Pick&lt;AnalysisRecord, <span class="s">"probability_suspicious"</span> | <span class="s">"feature_contributions"</span>&gt;): [number, number] {
+<span class="c">  36</span>    <span class="k">const</span> p = Math.min(1 - 1e-9, Math.max(1e-9, a.probability_suspicious));
+<span class="c">  37</span>    <span class="k">const</span> z = Math.log(p / (1 - p));
+<span class="c">  38</span>    <span class="k">let</span> lo = z, hi = z;
+<span class="c">  39</span>    FEATURE_KEYS.forEach((k, j) =&gt; {
+<span class="c">  40</span>      <span class="k">const</span> c = a.feature_contributions.find((x) =&gt; x.key === k);
+<span class="c">  41</span>      <span class="k">if</span> (!c?.missing) <span class="k">return</span>;
+<span class="c">  42</span>      <span class="k">const</span> at = (x: number) =&gt; model.coefficients[j] * ((x - model.means[j]) / (model.stds[j] || 1));
+<span class="c">  43</span>      lo += Math.min(at(0), at(1)); hi += Math.max(at(0), at(1));
+<span class="c">  44</span>    });
+<span class="c">  45</span>    <span class="k">return</span> [round(100 * sigmoid(lo), 1), round(100 * sigmoid(hi), 1)];
+<span class="c">  46</span>  }
+<span class="c">  47</span>  
+<span class="c">  48</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> evidenceQuality(a: AnalysisRecord): Promise&lt;EvidenceQuality&gt; {
+<span class="c">  49</span>    <span class="k">const</span> model = <span class="k">await</span> modelFor(a.model_version);
+<span class="c">  50</span>    <span class="k">const</span> betas = model?.coefficients.map(Math.abs) ?? FEATURE_KEYS.map(() =&gt; 1);
+<span class="c">  51</span>    <span class="k">const</span> missingKeys = <span class="k">new</span> Set(a.feature_contributions.filter((c) =&gt; c.missing).map((c) =&gt; c.key as string));
+<span class="c">  52</span>    <span class="k">const</span> observed = FEATURE_KEYS.length - missingKeys.size;
+<span class="c">  53</span>    <span class="k">const</span> totalB = betas.reduce((x, y) =&gt; x + y, 0) || 1;
+<span class="c">  54</span>    <span class="k">const</span> weighted = FEATURE_KEYS.reduce((x, k, j) =&gt; x + (missingKeys.has(k) ? 0 : betas[j]), 0) / totalB;
+<span class="c">  55</span>  
+<span class="c">  56</span>    <span class="k">const</span> seqs = (a.features.evidence_seqs ?? []).slice(0, 1000);
+<span class="c">  57</span>    <span class="k">const</span> ev = seqs.length
+<span class="c">  58</span>      ? <span class="k">await</span> get&lt;{ n: number; valid: number; sessions: number }&gt;(<span class="s">`SELECT COUNT(*) AS n, SUM(CASE WHEN quality='valid' THEN 1 ELSE 0 END) AS valid, COUNT(DISTINCT session_id) AS sessions FROM events WHERE seq IN (${seqs.map(() =&gt; "?").join(",")})`</span>, ...seqs)
+<span class="c">  59</span>      : undefined;
+<span class="c">  60</span>    <span class="k">const</span> n = Number(ev?.n ?? 0), valid = Number(ev?.valid ?? 0);
+<span class="c">  61</span>    <span class="k">const</span> hasSession = !!(<span class="k">await</span> get(<span class="s">"SELECT 1 AS x FROM reviews WHERE review_id=? AND session_id IS NOT NULL"</span>, a.review_id)) &amp;&amp; a.features.correlated_events &gt; 0;
+<span class="c">  62</span>  
+<span class="c">  63</span>    <span class="k">const</span> provider = a.ai?.provider ?? <span class="s">"local-heuristic"</span>;
+<span class="c">  64</span>    <span class="k">const</span> aiScore = a.ai?.error ? 0.5 : provider === <span class="s">"local-heuristic"</span> ? 0.7 : 1;
+<span class="c">  65</span>    <span class="k">const</span> components = {
+<span class="c">  66</span>      cobertura: round(weighted, 3),
+<span class="c">  67</span>      corroboracion: round(a.dimensions / 3, 3),
+<span class="c">  68</span>      integridad: round(seqs.length ? (n ? valid / seqs.length : 0) : 0, 3),
+<span class="c">  69</span>      sesion: hasSession ? 1 : 0,
+<span class="c">  70</span>      proveedor_ia: aiScore,
+<span class="c">  71</span>      volumen: round(Math.min(1, n / 10), 3),
+<span class="c">  72</span>    };
+<span class="c">  73</span>    <span class="k">let</span> score = Object.entries(EVIDENCE_WEIGHTS).reduce((x, [k, w]) =&gt; x + w * components[k as keyof typeof components], 0);
+<span class="c">  74</span>    <span class="k">const</span> notes: string[] = [];
+<span class="c">  75</span>    <span class="k">if</span> (a.ai?.injection_suspected) { score = Math.min(score, 0.59); notes.push(<span class="s">"Texto con intento de inyección: las señales textuales de IA se toman con cautela (calidad limitada a C)."</span>); }
+<span class="c">  76</span>    <span class="k">if</span> (missingKeys.size) notes.push(<span class="s">`${missingKeys.size} señal(es) faltante(s) imputada(s) con la media de entrenamiento.`</span>);
+<span class="c">  77</span>    <span class="k">if</span> (!hasSession) notes.push(<span class="s">"Sin sesión instrumentada: no hay replay ni señales conductuales de navegación."</span>);
+<span class="c">  78</span>    <span class="k">if</span> (seqs.length &amp;&amp; valid &lt; seqs.length) notes.push(<span class="s">`${seqs.length - valid} evento(s) citado(s) con calidad distinta de «valid».`</span>);
+<span class="c">  79</span>    <span class="k">if</span> (a.ai?.error) notes.push(<span class="s">`Proveedor de IA con error (${a.ai.error.slice(0, 60)}); se usó la heurística local.`</span>);
+<span class="c">  80</span>    <span class="k">const</span> interval = model ? iprInterval(model, a) : [a.ipr, a.ipr] as [number, number];
+<span class="c">  81</span>    <span class="k">return</span> {
+<span class="c">  82</span>      coverage: round(observed / FEATURE_KEYS.length, 3), weighted_coverage: round(weighted, 3), observed, total: FEATURE_KEYS.length,
+<span class="c">  83</span>      missing: FEATURES.filter((f) =&gt; missingKeys.has(f.key)).map((f) =&gt; ({ key: f.key, label: f.label })),
+<span class="c">  84</span>      ipr: a.ipr, ipr_interval: interval, interval_width: round(interval[1] - interval[0], 1),
+<span class="c">  85</span>      components, score: round(score, 3), grade: gradeFor(score), notes,
+<span class="c">  86</span>    };
+<span class="c">  87</span>  }</pre></div></body></html>

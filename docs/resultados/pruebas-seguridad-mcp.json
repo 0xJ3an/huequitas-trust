@@ -1,0 +1,131 @@
+{
+  "ejecutado": "2026-12-08T02:30:52.696Z",
+  "resultados": [
+    {
+      "prueba": "Acceso sin token",
+      "esperado": "401 No autorizado",
+      "obtenido": "Streamable HTTP error: Error POSTing to endpoint: {\"jsonrpc\"",
+      "ok": true
+    },
+    {
+      "prueba": "Token inválido",
+      "esperado": "401 No autorizado",
+      "obtenido": "rechazado (401)",
+      "ok": true
+    },
+    {
+      "prueba": "Sin operaciones sobre la plataforma",
+      "esperado": "solo colas con decisión humana (dictamen, propuesta de moderación)",
+      "obtenido": "24 herramientas; con efectos: submit_for_human_review, propose_moderation_action",
+      "ok": true
+    },
+    {
+      "prueba": "Servicio analítico → forensic_case_package",
+      "esperado": "Denegado (alcance read:forensic)",
+      "obtenido": "Error: El componente \"servicio-analitico\" no posee el alcance read:forensic",
+      "ok": true
+    },
+    {
+      "prueba": "Inyección SQL en review_id",
+      "esperado": "Rechazo por validación de esquema",
+      "obtenido": "MCP error -32602: Input validation error: Invalid arguments for tool get_review_",
+      "ok": true
+    },
+    {
+      "prueba": "Traversal en URI de recurso",
+      "esperado": "Rechazo",
+      "obtenido": "MCP error -32602: MCP error -32602: Resource huequitas://rev",
+      "ok": true
+    },
+    {
+      "prueba": "Servicio analítico → perfil conductual",
+      "esperado": "Denegado (read:profile)",
+      "obtenido": "Error: El componente \"servicio-analitico\" no posee el alcance read:profile",
+      "ok": true
+    },
+    {
+      "prueba": "Panel forense → forensic_case_package",
+      "esperado": "Permitido + cadena de custodia",
+      "obtenido": "permitido",
+      "ok": true
+    },
+    {
+      "prueba": "verify_event_chain",
+      "esperado": "ok = true",
+      "obtenido": "ok=true, 1544 eventos",
+      "ok": true
+    },
+    {
+      "prueba": "Registro de denegaciones en mcp_audit",
+      "esperado": "≥ 3 registros recientes",
+      "obtenido": "4 registros",
+      "ok": true
+    },
+    {
+      "prueba": "Servicio analítico → submit_for_human_review",
+      "esperado": "Denegado (write:review_queue)",
+      "obtenido": "denegado",
+      "ok": true
+    },
+    {
+      "prueba": "R2 · evidencia inexistente",
+      "esperado": "Rechazado (R2)",
+      "obtenido": "rechazado R2",
+      "ok": true
+    },
+    {
+      "prueba": "R2 · evidencia ajena al caso",
+      "esperado": "Rechazado (R2)",
+      "obtenido": "rechazado R2",
+      "ok": true
+    },
+    {
+      "prueba": "R5 · lenguaje concluyente o sancionatorio",
+      "esperado": "Rechazado (R5)",
+      "obtenido": "rechazado R5,R5",
+      "ok": true
+    },
+    {
+      "prueba": "R4/R6 · prioridad y confianza desproporcionadas",
+      "esperado": "Rechazado (R4, R6)",
+      "obtenido": "rechazado R4,R6",
+      "ok": true
+    },
+    {
+      "prueba": "R3 · un solo hallazgo",
+      "esperado": "Rechazado (R3)",
+      "obtenido": "rechazado R3",
+      "ok": true
+    },
+    {
+      "prueba": "Dictamen conforme a R1–R10",
+      "esperado": "Aceptado → cola de revisión humana (pendiente)",
+      "obtenido": "aceptado",
+      "ok": true
+    },
+    {
+      "prueba": "Append-only (sqlite) · UPDATE events",
+      "esperado": "Rechazado por disparador",
+      "obtenido": "events es append-only",
+      "ok": true
+    },
+    {
+      "prueba": "Append-only (sqlite) · DELETE custody",
+      "esperado": "Rechazado por disparador",
+      "obtenido": "custody es append-only",
+      "ok": true
+    },
+    {
+      "prueba": "Registro posterior al primero",
+      "esperado": "Queda pendiente de aprobación (mínimo privilegio)",
+      "obtenido": "pending",
+      "ok": true
+    },
+    {
+      "prueba": "Token de sesión fabricado",
+      "esperado": "Sin sesión",
+      "obtenido": "sin sesión",
+      "ok": true
+    }
+  ]
+}

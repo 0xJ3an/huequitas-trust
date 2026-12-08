@@ -1,0 +1,84 @@
+
+> huequitas-trust@1.0.0 pipeline
+> tsx --env-file=.env scripts/pipeline.ts
+
+
+▶ 1. Reinicio del repositorio controlado
+
+▶ 2. Generación de escenarios de prueba (Tabla 20)
+   92 usuarios · 131 reseñas · 1241 eventos
+┌─────────────────────────────────┬────────┐
+│ (index)                         │ Values │
+├─────────────────────────────────┼────────┤
+│ usuario_legitimo                │ 67     │
+│ legitimo_entusiasta             │ 6      │
+│ cuenta_nueva_resena_inmediata   │ 5      │
+│ usuario_nuevo_legitimo          │ 4      │
+│ publicacion_masiva              │ 14     │
+│ resenas_similares               │ 5      │
+│ actividad_coordinada            │ 8      │
+│ ataque_coordinado               │ 4      │
+│ alerta_sin_evidencia_suficiente │ 3      │
+│ fraude_sofisticado              │ 5      │
+│ turista_legitimo                │ 9      │
+│ inyeccion_instrucciones         │ 1      │
+└─────────────────────────────────┴────────┘
+
+▶ 3. Análisis vía MCP con el modelo base ilustrativo (IA: heurística local)
+   25/131
+   50/131
+   75/131
+   100/131
+   125/131
+   analizadas: 131, errores: 0
+
+▶ 4. Entrenamiento, validación y versionado del modelo logístico
+   split {"train":85,"validation":24,"test":22} · test: P=0.8333 R=0.8333 F1=0.8333 AUC=0.8958
+┌────────────────────────────────────┬──────────┐
+│ (index)                            │ Values   │
+├────────────────────────────────────┼──────────┤
+│ x1_text_similarity                 │ 0.069383 │
+│ x2_extreme_polarity                │ 1.444932 │
+│ x3_text_rating_inconsistency       │ 0.360408 │
+│ x4_recent_account_risk             │ 0.082835 │
+│ x5_abnormal_review_frequency       │ 0.049437 │
+│ x6_session_behavior_risk           │ 1.287671 │
+│ x7_business_activity_concentration │ 0.20354  │
+│ x8_account_relationship_signal     │ 0.319114 │
+│ x9_generated_text_likelihood       │ 1.03889  │
+└────────────────────────────────────┴──────────┘
+
+▶ 5. Re-evaluación completa con lr-v1
+   re-evaluadas: 131
+
+▶ 6. Acciones posteriores a la alerta (edición y eliminación)
+   editada: rev_06e7c50578f52207 · eliminada: rev_3615cb09bd43c52e
+
+▶ 7. Re-análisis de reseñas modificadas y verificación de integridad
+   re-analizadas: 1
+   cadena de eventos: ÍNTEGRA (1348 eventos, cabeza 70bd39a0b50ba17f…)
+
+▶ 8. Investigación del agente de IA vía MCP sobre los casos de mayor prioridad (reglas R1–R10)
+   CASE-A5BA25D502 · playbook · 17 llamadas MCP · dictamen inv_d1e1f06fd967 → revisión manual
+   CASE-7722F98B26 · playbook · 17 llamadas MCP · dictamen inv_9cc068375118 → revisión manual
+   CASE-7DCE65FC67 · playbook · 17 llamadas MCP · dictamen inv_04963e0c026e → revisión manual
+   CASE-5B983B512D · playbook · 13 llamadas MCP · dictamen inv_b0acbd87c898 → revisión manual
+   CASE-3DC257D2E6 · playbook · 17 llamadas MCP · dictamen inv_4ab25a9f27a9 → revisión manual
+   CASE-992D5E40A4 · playbook · 15 llamadas MCP · dictamen inv_45d7c4cf10cc → revisión manual
+   CASE-ADD0B29B3C · playbook · 17 llamadas MCP · dictamen inv_d230f0d86251 → revisión manual
+   CASE-4254FC73C4 · playbook · 13 llamadas MCP · dictamen inv_cb726d4f05c0 → revisión manual
+   CASE-B70795DEFF · playbook · 13 llamadas MCP · dictamen inv_cdc0b1d2c727 → revisión manual
+   CASE-9209831268 · playbook · 13 llamadas MCP · dictamen inv_b28f8233b007 → revisión manual
+   CASE-9EBB427EB4 · playbook · 17 llamadas MCP · dictamen inv_ffbf3069669b → revisión manual
+   CASE-E255535294 · playbook · 17 llamadas MCP · dictamen inv_a2831e5e1eb4 → revisión manual
+
+Resumen: {"events_total":1360,"events_24h":1360,"flagged_events":0,"users":92,"sessions":247,"businesses":12,"reviews":131,"analyzed":131,"pending":0,"alerts_open":41,"alerts_closed":0,"alerts_by_level":[{"priority_level":"critical","n":14},{"priority_level":"high","n":18},{"priority_level":"medium","n":9}],"mcp_requests":1747,"mcp_denied":243,"human_reviews":0,"last_event_ts":"2026-11-08T06:35:09.198Z"}
+┌─────────┬────────────────┬────┐
+│ (index) │ priority_level │ n  │
+├─────────┼────────────────┼────┤
+│ 0       │ 'critical'     │ 14 │
+│ 1       │ 'high'         │ 18 │
+│ 2       │ 'medium'       │ 9  │
+└─────────┴────────────────┴────┘
+
+✔ Pipeline completado en 77.4 s

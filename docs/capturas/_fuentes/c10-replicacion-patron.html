@@ -1,0 +1,48 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/forensics.ts — huella conductual y réplicas del patrón</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/forensics.ts — huella conductual y réplicas del patrón</span></div><pre><span class="c"> 285</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> findBehavioralReplicas(userHash: string, limit = 10, minScore = 0.6) {
+<span class="c"> 286</span>    <span class="k">const</span> target = <span class="k">await</span> behaviorSignature(userHash);
+<span class="c"> 287</span>    <span class="k">if</span> (!target) <span class="k">return</span> null;
+<span class="c"> 288</span>    <span class="k">const</span> candidates = (<span class="k">await</span> all&lt;{ user_hash: string }&gt;(<span class="s">"SELECT user_hash FROM users WHERE user_hash&lt;&gt;? ORDER BY registered_at DESC LIMIT 2000"</span>, userHash)).map((c) =&gt; c.user_hash);
+<span class="c"> 289</span>    <span class="k">const</span> sigs = <span class="k">await</span> loadSignatures(candidates);
+<span class="c"> 290</span>    <span class="k">const</span> texts = <span class="k">await</span> loadTexts([userHash, ...candidates]);
+<span class="c"> 291</span>    <span class="k">const</span> tTexts = texts.get(userHash) ?? [];
+<span class="c"> 292</span>    <span class="k">const</span> links = <span class="k">await</span> linkSets(userHash);
+<span class="c"> 293</span>    <span class="k">const</span> sessRows = <span class="k">await</span> all&lt;{ user_hash: string; device_hash: string | null; net_hash: string | null }&gt;(<span class="s">"SELECT user_hash, device_hash, net_hash FROM sessions WHERE user_hash IS NOT NULL"</span>);
+<span class="c"> 294</span>    <span class="k">const</span> bizRows = <span class="k">await</span> all&lt;{ user_hash: string; business_hash: string }&gt;(<span class="s">"SELECT DISTINCT user_hash, business_hash FROM reviews"</span>);
+<span class="c"> 295</span>    <span class="k">const</span> matches: ReplicaMatch[] = [];
+<span class="c"> 296</span>    <span class="k">for</span> (<span class="k">const</span> [u, s] <span class="k">of</span> sigs) {
+<span class="c"> 297</span>      <span class="k">const</span> p = pairScore(target, s, tTexts, texts.get(u) ?? []);
+<span class="c"> 298</span>      <span class="k">if</span> (p.score &lt; minScore) continue;
+<span class="c"> 299</span>      matches.push({
+<span class="c"> 300</span>        user_hash: u, score: round(p.score, 3), sequence_similarity: round(p.seq, 3), timing_similarity: round(p.tim, 3),
+<span class="c"> 301</span>        composition_similarity: round(p.compo, 3), text_similarity: round(p.txt, 3),
+<span class="c"> 302</span>        shared_device: sessRows.some((r) =&gt; r.user_hash === u &amp;&amp; r.device_hash !== null &amp;&amp; links.dev.has(r.device_hash)),
+<span class="c"> 303</span>        shared_network: sessRows.some((r) =&gt; r.user_hash === u &amp;&amp; r.net_hash !== null &amp;&amp; links.net.has(r.net_hash)),
+<span class="c"> 304</span>        shared_business: bizRows.some((r) =&gt; r.user_hash === u &amp;&amp; links.biz.has(r.business_hash)),
+<span class="c"> 305</span>        review_sequence: s.review_sequence,
+<span class="c"> 306</span>      });
+<span class="c"> 307</span>    }
+<span class="c"> 308</span>    matches.sort((a, b) =&gt; b.score - a.score);
+<span class="c"> 309</span>    <span class="k">const</span> strong = matches.filter((m) =&gt; m.score &gt;= 0.8);
+<span class="c"> 310</span>    <span class="k">return</span> {
+<span class="c"> 311</span>      target,
+<span class="c"> 312</span>      method: <span class="s">"S(u,v) = 0,40·S_s (Levenshtein, Ec. 21) + 0,25·S_r (coseno de bandas temporales) + 0,15·S_c (composición) + 0,20·S_t (coseno de texto) — Ec. (20)"</span>,
+<span class="c"> 313</span>      replicas: matches.slice(0, limit),
+<span class="c"> 314</span>      strong_replicas: strong.length,
+<span class="c"> 315</span>      replicated_pattern: strong.length &gt;= 2,
+<span class="c"> 316</span>      interpretation: strong.length &gt;= 2
+<span class="c"> 317</span>        ? <span class="s">`${strong.length} cuentas replican el patrón de movimientos con similitud ≥ 0,80: indicio de guion automatizado u operación coordinada.`</span>
+<span class="c"> 318</span>        : strong.length === 1 ? <span class="s">"Una cuenta replica el patrón; requiere verificación."</span> : <span class="s">"No se encontraron réplicas fuertes del patrón."</span>,
+<span class="c"> 319</span>    };
+<span class="c"> 320</span>  }
+<span class="c"> 321</span>  
+<span class="c"> 322</span>  <span class="c">/**</span>
+<span class="c"> 323</span>  <span class="c"> * Señal relacional x₈ (Ec. 22): x₈ = max_{v∈Uᵢ} S(uᵢ, v), con Uᵢ = cuentas elegibles distintas de uᵢ y</span></pre></div></body></html>

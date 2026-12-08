@@ -1,0 +1,18 @@
+{
+  "name": "@huequitas/mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/http.ts",
+    "start": "tsx --env-file=../../.env src/http.ts",
+    "stdio": "tsx --env-file=../../.env src/stdio.ts"
+  },
+  "dependencies": {
+    "@huequitas/core": "*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": { "@types/express": "^5.0.0" }
+}

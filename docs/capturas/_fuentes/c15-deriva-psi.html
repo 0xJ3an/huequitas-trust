@@ -1,0 +1,46 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/monitoring.ts — deriva por señal (PSI) frente a la referencia de entrenamiento</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/monitoring.ts — deriva por señal (PSI) frente a la referencia de entrenamiento</span></div><pre><span class="c">  17</span>  <span class="k">export</span> <span class="k">const</span> psi = (expected: number[], actual: number[]) =&gt;
+<span class="c">  18</span>    expected.reduce((s, e, i) =&gt; { <span class="k">const</span> a = Math.max(EPS, actual[i] ?? 0), x = Math.max(EPS, e); <span class="k">return</span> s + (a - x) * Math.log(a / x); }, 0);
+<span class="c">  19</span>  <span class="k">export</span> <span class="k">const</span> driftStatus = (v: number | null) =&gt; (v === null ? <span class="s">"sin datos"</span> : v &gt;= 0.25 ? <span class="s">"significativa"</span> : v &gt;= 0.1 ? <span class="s">"moderada"</span> : <span class="s">"estable"</span>);
+<span class="c">  20</span>  <span class="k">const</span> hist = (vals: number[]) =&gt; { <span class="k">const</span> h = <span class="k">new</span> Array(10).fill(0); <span class="k">for</span> (<span class="k">const</span> v <span class="k">of</span> vals) h[Math.min(9, Math.max(0, Math.floor(v * 10)))]++; <span class="k">return</span> h.map((c) =&gt; c / Math.max(1, vals.length)); };
+<span class="c">  21</span>  
+<span class="c">  22</span>  <span class="k">interface</span> Reference { n: number; features: Record&lt;string, { hist: number[]; missing_rate: number }&gt;; ipr: number[] }
+<span class="c">  23</span>  
+<span class="c">  24</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> driftReport(windowDays = 30) {
+<span class="c">  25</span>    <span class="k">const</span> model = <span class="k">await</span> activeModel();
+<span class="c">  26</span>    <span class="k">const</span> ref = (model.training_config as { reference?: Reference }).reference;
+<span class="c">  27</span>    <span class="k">const</span> since = <span class="k">new</span> Date(Date.now() - windowDays * 86400e3).toISOString();
+<span class="c">  28</span>    <span class="k">const</span> rows = <span class="k">await</span> all&lt;{ features: string; created_at: string }&gt;(
+<span class="c">  29</span>      <span class="s">`SELECT a.features, a.created_at FROM analyses a</span>
+<span class="c">  30</span>         JOIN (SELECT review_id, MAX(created_at) m FROM analyses GROUP BY review_id) l ON l.review_id=a.review_id AND l.m=a.created_at
+<span class="c">  31</span>        WHERE a.created_at &gt;= ? AND a.preprocessing_version = ?<span class="s">`, since, model.preprocessing_version);</span>
+<span class="c">  32</span>    <span class="k">const</span> base = { model_version: model.model_version, window_days: windowDays, since, n: rows.length, reference_n: ref?.n ?? 0, created_at: <span class="k">new</span> Date().toISOString() };
+<span class="c">  33</span>    <span class="k">if</span> (!ref) <span class="k">return</span> { ...base, status: <span class="s">"sin referencia"</span>, max_psi: null, features: [], ipr: null, warnings: [<span class="s">"El modelo activo no guarda distribución de referencia (entrenado antes de lr-v3): reentrene para habilitar la deriva."</span>] };
+<span class="c">  34</span>    <span class="k">if</span> (!rows.length) <span class="k">return</span> { ...base, status: <span class="s">"sin datos"</span>, max_psi: null, features: [], ipr: null, warnings: [<span class="s">`Sin análisis en los últimos ${windowDays} días.`</span>] };
+<span class="c">  35</span>    <span class="k">const</span> vecs = rows.map((r) =&gt; parseJson&lt;{ vector: FeatureVector }&gt;(r.features, { vector: {} as FeatureVector }).vector);
+<span class="c">  36</span>    <span class="k">const</span> features = FEATURES.map((f) =&gt; {
+<span class="c">  37</span>      <span class="k">const</span> obs = vecs.map((v) =&gt; v[f.key]).filter((x): x is number =&gt; typeof x === <span class="s">"number"</span>);
+<span class="c">  38</span>      <span class="k">const</span> cur = hist(obs);
+<span class="c">  39</span>      <span class="k">const</span> r = ref.features[f.key];
+<span class="c">  40</span>      <span class="k">const</span> value = obs.length ? round(psi(r.hist, cur), 4) : null;
+<span class="c">  41</span>      <span class="k">const</span> missing = round(1 - obs.length / vecs.length, 3);
+<span class="c">  42</span>      <span class="k">return</span> { key: f.key, label: f.label, psi: value, status: driftStatus(value), missing_rate: missing, missing_rate_ref: r.missing_rate, missing_delta: round(missing - r.missing_rate, 3), current: cur.map((x) =&gt; round(x, 3)), reference: r.hist };
+<span class="c">  43</span>    });
+<span class="c">  44</span>  <span class="c">  // Deriva de la predicción del modelo ACTIVO sobre las señales recientes (independiente del modelo que hizo cada análisis)</span>
+<span class="c">  45</span>    <span class="k">const</span> iprCur = hist(vecs.map((v) =&gt; predict(model, v).probability));
+<span class="c">  46</span>    <span class="k">const</span> iprPsi = round(psi(ref.ipr, iprCur), 4);
+<span class="c">  47</span>    <span class="k">const</span> all_ = [...features.map((f) =&gt; f.psi).filter((x): x is number =&gt; x !== null), iprPsi];
+<span class="c">  48</span>    <span class="k">const</span> max = Math.max(...all_);
+<span class="c">  49</span>    <span class="k">const</span> warnings: string[] = [];
+<span class="c">  50</span>    <span class="k">if</span> (rows.length &lt; 30) warnings.push(<span class="s">`Muestra pequeña (${rows.length} análisis): el PSI es inestable con menos de 30 casos.`</span>);
+<span class="c">  51</span>    <span class="k">for</span> (<span class="k">const</span> f <span class="k">of</span> features) <span class="k">if</span> (Math.abs(f.missing_delta) &gt;= 0.2) warnings.push(<span class="s">`${f.label}: la tasa de faltantes cambió ${Math.round(f.missing_delta * 100)} puntos (posible cambio de instrumentación).`</span>);
+<span class="c">  52</span>    <span class="k">return</span> { ...base, status: driftStatus(max), max_psi: round(max, 4), features, ipr: { psi: iprPsi, status: driftStatus(iprPsi), current: iprCur.map((x) =&gt; round(x, 3)), reference: ref.ipr }, warnings };
+<span class="c">  53</span>  }</pre></div></body></html>

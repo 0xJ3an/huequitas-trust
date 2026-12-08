@@ -1,0 +1,50 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/priority.ts — IPR′ = 100·σ(zᵢ + ΣΔ) y nueva versión de prioridad</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/priority.ts — IPR′ = 100·σ(zᵢ + ΣΔ) y nueva versión de prioridad</span></div><pre><span class="c"> 160</span>    <span class="k">if</span> (legit.length) ev.push({ key: <span class="s">`legitima:${legit.map((l) =&gt; l.case_id).sort().join(",")}`</span>, kind: <span class="s">"Otros casos de la cuenta declarados legítimos"</span>, delta: -0.3 * Math.min(2, legit.length),
+<span class="c"> 161</span>      detail: <span class="s">`${legit.length} caso(s) de la misma cuenta se revisaron después y resultaron legítimos.`</span>, at: legit.at(-1)!.recorded_at, refs: legit.map((l) =&gt; l.case_id) });
+<span class="c"> 162</span>  
+<span class="c"> 163</span>    <span class="k">const</span> raw = ev.reduce((s, e) =&gt; s + e.delta, 0);
+<span class="c"> 164</span>    <span class="k">const</span> delta = Math.max(MAX_DOWN, Math.min(MAX_UP, raw));
+<span class="c"> 165</span>    <span class="k">const</span> z = logit(Number(a.probability));
+<span class="c"> 166</span>    <span class="k">const</span> ipr = round(100 * sigmoid(z + delta), 1);
+<span class="c"> 167</span>    <span class="k">const</span> thr = <span class="k">await</span> activeThresholds();
+<span class="c"> 168</span>    <span class="k">let</span> level = levelFor(ipr, thr);
+<span class="c"> 169</span>  <span class="c">  // La evidencia retrospectiva fuerte cuenta como una dimensión adicional para el tope de la Tabla 22</span>
+<span class="c"> 170</span>    <span class="k">const</span> dims = Number(a.dimensions) + (delta &gt;= 0.8 ? 1 : 0);
+<span class="c"> 171</span>    <span class="k">const</span> cap: PriorityLevel = dims &gt;= 3 ? <span class="s">"critical"</span> : dims === 2 ? <span class="s">"high"</span> : <span class="s">"medium"</span>;
+<span class="c"> 172</span>    <span class="k">if</span> (LEVEL_ORDER.indexOf(level) &gt; LEVEL_ORDER.indexOf(cap)) level = cap;
+<span class="c"> 173</span>    <span class="k">const</span> fingerprint = sha256(ev.map((e) =&gt; e.key).sort().join(<span class="s">"|"</span>));
+<span class="c"> 174</span>    <span class="k">return</span> { analysis: a, evidence: ev, raw_delta: round(raw, 3), delta: round(delta, 3), ipr, level, fingerprint, model_ipr: Number(a.ipr), cutoff: t };
+<span class="c"> 175</span>  }
+<span class="c"> 176</span>  
+<span class="c"> 177</span>  <span class="c">/** Aplica la reevaluación si el conjunto de evidencias cambió desde la última versión retrospectiva. */</span>
+<span class="c"> 178</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> reevaluateCase(reviewId: string, actor = <span class="s">"sistema:reevaluacion"</span>) {
+<span class="c"> 179</span>    <span class="k">const</span> rx = <span class="k">await</span> retrospectiveEvidence(reviewId);
+<span class="c"> 180</span>    <span class="k">if</span> (!rx) <span class="k">return</span> null;
+<span class="c"> 181</span>    <span class="k">const</span> caseId = rx.analysis.case_id;
+<span class="c"> 182</span>    <span class="k">const</span> lastRetro = <span class="k">await</span> get&lt;{ fingerprint: string | null }&gt;(<span class="s">"SELECT fingerprint FROM priority_versions WHERE case_id=? AND source='reevaluacion_retrospectiva' ORDER BY version DESC LIMIT 1"</span>, caseId);
+<span class="c"> 183</span>    <span class="k">const</span> lastModel = <span class="k">await</span> get&lt;{ created_at: string }&gt;(<span class="s">"SELECT created_at FROM priority_versions WHERE case_id=? AND source IN ('modelo_inicial','reanalisis_modelo') ORDER BY version DESC LIMIT 1"</span>, caseId);
+<span class="c"> 184</span>    <span class="k">const</span> lastRetroAt = <span class="k">await</span> get&lt;{ created_at: string }&gt;(<span class="s">"SELECT created_at FROM priority_versions WHERE case_id=? AND source='reevaluacion_retrospectiva' ORDER BY version DESC LIMIT 1"</span>, caseId);
+<span class="c"> 185</span>    <span class="k">const</span> modelNewer = !!lastModel &amp;&amp; (!lastRetroAt || lastModel.created_at &gt; lastRetroAt.created_at);
+<span class="c"> 186</span>    <span class="k">const</span> emptyNow = rx.evidence.length === 0;
+<span class="c"> 187</span>  <span class="c">  // Sin evidencia nueva y sin versión retrospectiva previa → nada que versionar</span>
+<span class="c"> 188</span>    <span class="k">if</span> (emptyNow &amp;&amp; !lastRetro) <span class="k">return</span> { changed: false, ...rx };
+<span class="c"> 189</span>    <span class="k">if</span> (lastRetro?.fingerprint === rx.fingerprint &amp;&amp; !modelNewer) <span class="k">return</span> { changed: false, ...rx };
+<span class="c"> 190</span>    <span class="k">if</span> (emptyNow &amp;&amp; modelNewer) <span class="k">return</span> { changed: false, ...rx };
+<span class="c"> 191</span>  
+<span class="c"> 192</span>    <span class="k">return</span> tx(<span class="k">async</span> () =&gt; {
+<span class="c"> 193</span>      <span class="k">const</span> pv = <span class="k">await</span> appendPriorityVersion({
+<span class="c"> 194</span>        case_id: caseId, review_id: reviewId, source: <span class="s">"reevaluacion_retrospectiva"</span>, ipr: rx.ipr, level: rx.level, model_ipr: rx.model_ipr,
+<span class="c"> 195</span>        analysis_id: rx.analysis.analysis_id, model_version: rx.analysis.model_version, fingerprint: rx.fingerprint, actor, evidence: rx.evidence,
+<span class="c"> 196</span>        reason: emptyNow ? <span class="s">"La evidencia posterior que motivó la reevaluación ya no está presente: la prioridad vuelve al IPR del modelo."</span>
+<span class="c"> 197</span>          : <span class="s">`IPR′ = 100·σ(zᵢ ${rx.delta &gt;= 0 ? "+" : "−"} ${Math.abs(rx.delta).toFixed(2)}) por ${rx.evidence.length} evidencia(s) que el IPR original no contemplaba (posteriores a tᵢ o de coherencia entre reseñas de la cuenta)${rx.raw_delta !== rx.delta ? `</span> (ajuste acotado desde ${rx.raw_delta.toFixed(2)})<span class="s">` : ""}.`</span>,
+<span class="c"> 198</span>      });
+<span class="c"> 199</span>      <span class="k">const</span> existing = <span class="k">await</span> get&lt;{ status: string }&gt;(<span class="s">"SELECT status FROM alerts WHERE case_id=?"</span>, caseId);
+<span class="c"> 200</span>      <span class="k">const</span> alertable = LEVEL_ORDER.indexOf(rx.level) &gt;= LEVEL_ORDER.indexOf(<span class="s">"medium"</span>);</pre></div></body></html>

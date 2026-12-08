@@ -1,0 +1,16 @@
+node_modules/
+.next/
+data/*.db*
+.env
+*.log
+
+.env.*
+!.env.example
+data/
+.playwright-mcp/
+Documents/
+.claude/settings.local.json
+apps/*/.next/
+*.tsbuildinfo
+# Evidencias de la tesis: los registros de resultados sí se versionan
+!docs/resultados/*.log

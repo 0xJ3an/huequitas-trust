@@ -1,0 +1,36 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Terminal — pruebas de controles del servidor MCP</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">Terminal — pruebas de controles del servidor MCP</span></div><pre><span class="p">PS C:\tesis-project&gt;</span> npm run test:security
+
+
+<span class="ok">✔ Acceso sin token → Streamable HTTP error: Error POSTing to endpoint: {"jsonrpc"</span>
+<span class="ok">✔ Token inválido → rechazado (401)</span>
+<span class="ok">✔ Sin operaciones sobre la plataforma → 24 herramientas; con efectos: submit_for_human_review, propose_moderation_action</span>
+<span class="ok">✔ Servicio analítico → forensic_case_package → Error: El componente "servicio-analitico" no posee el alcance read:forensic</span>
+<span class="ok">✔ Inyección SQL en review_id → MCP error -32602: Input validation error: Invalid arguments for tool get_review_</span>
+<span class="ok">✔ Traversal en URI de recurso → MCP error -32602: MCP error -32602: Resource huequitas://rev</span>
+<span class="ok">✔ Servicio analítico → perfil conductual → Error: El componente "servicio-analitico" no posee el alcance read:profile</span>
+<span class="ok">✔ Panel forense → forensic_case_package → permitido</span>
+<span class="ok">✔ verify_event_chain → ok=true, 1544 eventos</span>
+<span class="ok">✔ Registro de denegaciones en mcp_audit → 4 registros</span>
+<span class="ok">✔ Servicio analítico → submit_for_human_review → denegado</span>
+<span class="ok">✔ R2 · evidencia inexistente → rechazado R2</span>
+<span class="ok">✔ R2 · evidencia ajena al caso → rechazado R2</span>
+<span class="ok">✔ R5 · lenguaje concluyente o sancionatorio → rechazado R5,R5</span>
+<span class="ok">✔ R4/R6 · prioridad y confianza desproporcionadas → rechazado R4,R6</span>
+<span class="ok">✔ R3 · un solo hallazgo → rechazado R3</span>
+<span class="ok">✔ Dictamen conforme a R1–R10 → aceptado</span>
+<span class="ok">✔ Append-only (sqlite) · UPDATE events → events es append-only</span>
+<span class="ok">✔ Append-only (sqlite) · DELETE custody → custody es append-only</span>
+<span class="ok">✔ Registro posterior al primero → pending</span>
+<span class="ok">✔ Token de sesión fabricado → sin sesión</span>
+
+21/21 controles verificados
+</pre></div></body></html>

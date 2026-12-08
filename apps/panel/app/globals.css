@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Sistema visual "consola de inteligencia": oscuro por defecto, denso, bordes finos,
+ * etiquetas en versalitas y cifras monoespaciadas. El tema claro queda disponible.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #090d12;
+  --surface: #0f151c;
+  --surface-2: #151d26;
+  --surface-3: #1b2530;
+  --border: #212d3a;
+  --border-strong: #2d3d4e;
+  --text: #e2e8ee;
+  --text-2: #a4b2c0;
+  --text-3: #6d7e90;
+  --accent: #4c90f0;
+  --accent-soft: #13263f;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+  --lvl-none: #5f6b78; --lvl-low: #3987e5; --lvl-medium: #fab219; --lvl-high: #ec835a; --lvl-critical: #e5484d;
+  --good: #2fb36b;
+  --grid: #18222c;
+  --node-user: #4c90f0; --node-device: #c792ea; --node-network: #2fb3a6; --node-business: #fab219; --node-review: #8a9bab;
+  --banner: #1f6f43;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5f7; --surface: #ffffff; --surface-2: #f0f2f5; --surface-3: #e7eaee; --border: #dde2e8; --border-strong: #c9d1da;
+  --text: #0f1720; --text-2: #4a5867; --text-3: #758493; --accent: #1f5fbf; --accent-soft: #e5eefb;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --lvl-none: #9aa5b1; --lvl-low: #2a78d6; --lvl-critical: #d03b3b; --good: #128a43; --grid: #edf0f3;
+  --node-review: #7b8a99; --banner: #1f6f43;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 13px;
+}
+
+@utility card { @apply rounded-[3px] border border-line bg-surface; }
+@utility mono { font-family: var(--font-geist-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+@utility tnum { font-variant-numeric: tabular-nums; }
+@utility btn { @apply inline-flex items-center gap-2 rounded-[3px] px-3 py-1.5 text-[13px] font-medium transition-colors disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-accent text-white hover:brightness-110; }
+@utility btn-ghost { @apply btn border border-line-strong bg-surface-2 text-ink hover:bg-surface-3; }
+@utility input { @apply w-full rounded-[3px] border border-line-strong bg-surface-2 px-3 py-1.5 text-[13px] text-ink outline-none placeholder:text-ink-3 focus:border-accent focus:ring-1 focus:ring-accent/40; }
+@utility label { @apply text-[10.5px] font-semibold uppercase tracking-[0.09em] text-ink-3; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-[2px] border border-line-strong bg-surface-2 px-1.5 py-0.5 text-[11px] text-ink-2; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+::selection { background: color-mix(in oklab, var(--accent) 40%, transparent); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border: 2px solid var(--bg); border-radius: 6px; }
+
+.grid-bg {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+@keyframes caret { 50% { opacity: 0; } }
+.caret::after { content: "▍"; animation: caret 1s steps(1) infinite; color: var(--accent); }
+
+@media print {
+  :root { --bg: #fff; --surface: #fff; --surface-2: #f3f4f6; --surface-3: #e5e7eb; --border: #d1d5db; --border-strong: #d1d5db; --text: #000; --text-2: #333; --text-3: #555; }
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  .card { break-inside: avoid; }
+}

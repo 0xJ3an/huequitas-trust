@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>apps/mcp-server/src/server.ts — recursos MCP (Tabla 15)</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">apps/mcp-server/src/server.ts — recursos MCP (Tabla 15)</span></div><pre><span class="c"> 111</span>  <span class="c">  // ==================== Recursos MCP (Tabla 15) ====================</span>
+<span class="c"> 112</span>    server.registerResource(<span class="s">"review_context"</span>, <span class="k">new</span> ResourceTemplate(<span class="s">"huequitas://review/{review_id}/context"</span>, { list: undefined }),
+<span class="c"> 113</span>      { title: <span class="s">"Contexto de reseña"</span>, description: <span class="s">"Reseña, calificación y negocio asociado (PII redactada). Solo lectura."</span>, mimeType: <span class="s">"application/json"</span> },
+<span class="c"> 114</span>      (uri, vars) =&gt; asResource(uri, <span class="s">"review_context"</span>, <span class="s">"read:basic"</span>, vars, <span class="k">async</span> () =&gt; <span class="k">await</span> reviewContext(v(ID.review, vars.review_id))));
+<span class="c"> 115</span>  
+<span class="c"> 116</span>    server.registerResource(<span class="s">"user_activity_summary"</span>, <span class="k">new</span> ResourceTemplate(<span class="s">"huequitas://user/{user_hash}/activity-summary"</span>, { list: undefined }),
+<span class="c"> 117</span>      { title: <span class="s">"Resumen de actividad de usuario"</span>, description: <span class="s">"Resumen seudonimizado: frecuencia, antigüedad, dispositivos y redes compartidas."</span>, mimeType: <span class="s">"application/json"</span> },
+<span class="c"> 118</span>      (uri, vars) =&gt; asResource(uri, <span class="s">"user_activity_summary"</span>, <span class="s">"read:basic"</span>, vars, <span class="k">async</span> () =&gt; <span class="k">await</span> userActivitySummary(v(ID.user, vars.user_hash))));
+<span class="c"> 119</span>  
+<span class="c"> 120</span>    server.registerResource(<span class="s">"session_timeline"</span>, <span class="k">new</span> ResourceTemplate(<span class="s">"huequitas://session/{session_id}/timeline"</span>, { list: undefined }),
+<span class="c"> 121</span>      { title: <span class="s">"Línea de tiempo de sesión"</span>, description: <span class="s">"Secuencia de eventos de la sesión con sus hashes encadenados."</span>, mimeType: <span class="s">"application/json"</span> },
+<span class="c"> 122</span>      (uri, vars) =&gt; asResource(uri, <span class="s">"session_timeline"</span>, <span class="s">"read:basic"</span>, vars, <span class="k">async</span> () =&gt; <span class="k">await</span> sessionTimeline(v(ID.session, vars.session_id))));
+<span class="c"> 123</span>  
+<span class="c"> 124</span>    server.registerResource(<span class="s">"business_review_window"</span>, <span class="k">new</span> ResourceTemplate(<span class="s">"huequitas://business/{business_hash}/review-window"</span>, { list: undefined }),
+<span class="c"> 125</span>      { title: <span class="s">"Ventana de actividad del negocio"</span>, description: <span class="s">"Reseñas recientes sobre un negocio (48 h) y su línea base."</span>, mimeType: <span class="s">"application/json"</span> },
+<span class="c"> 126</span>      (uri, vars) =&gt; asResource(uri, <span class="s">"business_review_window"</span>, <span class="s">"read:basic"</span>, vars, <span class="k">async</span> () =&gt; <span class="k">await</span> businessReviewWindow(v(ID.business, vars.business_hash))));
+<span class="c"> 127</span>  
+<span class="c"> 128</span>    server.registerResource(<span class="s">"similarity_summary"</span>, <span class="k">new</span> ResourceTemplate(<span class="s">"huequitas://review/{review_id}/similarity"</span>, { list: undefined }),
+<span class="c"> 129</span>      { title: <span class="s">"Resumen de similitud textual"</span>, description: <span class="s">"Reseñas de otras cuentas con mayor similitud."</span>, mimeType: <span class="s">"application/json"</span> },
+<span class="c"> 130</span>      (uri, vars) =&gt; asResource(uri, <span class="s">"similarity_summary"</span>, <span class="s">"read:basic"</span>, vars, <span class="k">async</span> () =&gt; <span class="k">await</span> similaritySummary(v(ID.review, vars.review_id))));
+<span class="c"> 131</span>  
+<span class="c"> 132</span>    server.registerResource(<span class="s">"analysis_result"</span>, <span class="k">new</span> ResourceTemplate(<span class="s">"huequitas://case/{case_id}/analysis-result"</span>, { list: undefined }),
+<span class="c"> 133</span>      { title: <span class="s">"Resultado analítico versionado"</span>, description: <span class="s">"pᵢ, IPR, nivel y señales explicativas del caso."</span>, mimeType: <span class="s">"application/json"</span> },
+<span class="c"> 134</span>      (uri, vars) =&gt; asResource(uri, <span class="s">"analysis_result"</span>, <span class="s">"read:basic"</span>, vars, <span class="k">async</span> () =&gt; <span class="k">await</span> analysisResult(v(ID.case, vars.case_id))));
+<span class="c"> 135</span>  
+<span class="c"> 136</span>    server.registerResource(<span class="s">"forensic_case_package"</span>, <span class="k">new</span> ResourceTemplate(<span class="s">"huequitas://case/{case_id}/forensic-package"</span>, { list: undefined }),
+<span class="c"> 137</span>      { title: <span class="s">"Paquete forense (acceso restringido)"</span>, description: <span class="s">"Evidencia, línea de tiempo y verificación de integridad. Requiere read:forensic."</span>, mimeType: <span class="s">"application/json"</span> },
+<span class="c"> 138</span>      (uri, vars) =&gt; asResource(uri, <span class="s">"forensic_case_package"</span>, <span class="s">"read:forensic"</span>, vars, <span class="k">async</span> () =&gt; {
+<span class="c"> 139</span>        <span class="k">const</span> id = v(ID.case, vars.case_id);
+<span class="c"> 140</span>        <span class="k">const</span> pkg = <span class="k">await</span> forensicCasePackage(id);
+<span class="c"> 141</span>        <span class="k">if</span> (pkg) <span class="k">await</span> recordCustody(id, pkg.analysis.user_hash, <span class="s">`mcp:${principal.component}`</span>, <span class="s">"lectura_paquete_forense"</span>, <span class="s">"Consulta vía MCP"</span>);
+<span class="c"> 142</span>        <span class="k">return</span> pkg;
+<span class="c"> 143</span>      }));
+<span class="c"> 144</span>  
+<span class="c"> 145</span>    server.registerResource(<span class="s">"event_catalog"</span>, <span class="s">"huequitas://catalog/events"</span>,</pre></div></body></html>

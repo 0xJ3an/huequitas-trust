@@ -1,0 +1,48 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/forensics.ts — reconstrucción determinista de la sesión</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/forensics.ts — reconstrucción determinista de la sesión</span></div><pre><span class="c">  98</span>        case <span class="s">"review.create"</span>: {
+<span class="c">  99</span>          <span class="k">const</span> cms = Number(p.compose_ms ?? -1);
+<span class="c"> 100</span>          <span class="k">const</span> len = Number(p.text_length ?? 0);
+<span class="c"> 101</span>          detail = <span class="s">`${p.rating}★ · ${len} caracteres · redacción ${cms &gt;= 0 ? (cms / 1000).toFixed(0) + " s" : "n/d"}`</span>;
+<span class="c"> 102</span>  <span class="c">        // Solo es anomalía si el origen podía observar la navegación (cobertura de telemetría)</span>
+<span class="c"> 103</span>          <span class="k">if</span> (INSTRUMENTED_SOURCES.has(e.source)) {
+<span class="c"> 104</span>            <span class="k">if</span> (e.business_hash &amp;&amp; !viewed.has(e.business_hash)) anomalies.push(<span class="s">"Publica sin visitar el perfil del negocio"</span>);
+<span class="c"> 105</span>            <span class="k">if</span> (navBefore === 0) anomalies.push(<span class="s">"Sin navegación previa en la sesión"</span>);
+<span class="c"> 106</span>          } <span class="k">else</span> detail += <span class="s">" · origen sin telemetría de navegación (ausencia de datos, no anomalía)"</span>;
+<span class="c"> 107</span>          <span class="k">if</span> (p.pasted) anomalies.push(<span class="s">"Texto pegado (no tecleado)"</span>);
+<span class="c"> 108</span>          <span class="k">if</span> (cms &gt; 0 &amp;&amp; len / (cms / 1000) &gt; 15) anomalies.push(<span class="s">`Velocidad de escritura ${(len / (cms / 1000)).toFixed(0)} car/s (&gt; 15)`</span>);
+<span class="c"> 109</span>          <span class="k">if</span> (Number(p.keystrokes ?? -1) &gt;= 0 &amp;&amp; len &gt; 40 &amp;&amp; Number(p.keystrokes) &lt; len * 0.3) anomalies.push(<span class="s">`Solo ${p.keystrokes} pulsaciones para ${len} caracteres`</span>);
+<span class="c"> 110</span>          <span class="k">if</span> (user &amp;&amp; t - Date.parse(user.registered_at) &lt; 3600_000) anomalies.push(<span class="s">`Cuenta creada hace ${Math.round((t - Date.parse(user.registered_at)) / 60000)} min`</span>);
+<span class="c"> 111</span>          break;
+<span class="c"> 112</span>        }
+<span class="c"> 113</span>        case <span class="s">"review.edit"</span>: detail = <span class="s">`Edita la reseña (v${p.version ?? "?"})`</span>; anomalies.push(<span class="s">"Modificación posterior"</span>); break;
+<span class="c"> 114</span>        case <span class="s">"review.delete"</span>: detail = <span class="s">"Elimina la reseña"</span>; anomalies.push(<span class="s">"Supresión de contenido"</span>); break;
+<span class="c"> 115</span>        case <span class="s">"auth.logout"</span>: detail = <span class="s">"Cierra la sesión"</span>; break;
+<span class="c"> 116</span>      }
+<span class="c"> 117</span>      <span class="k">if</span> (p.automation_flag) anomalies.push(<span class="s">"Navegador automatizado (navigator.webdriver)"</span>);
+<span class="c"> 118</span>      <span class="k">if</span> (i &gt; 0 &amp;&amp; delta &lt; 1000 &amp;&amp; e.<span class="k">type</span> !== <span class="s">"auth.logout"</span> &amp;&amp; e.<span class="k">type</span> !== events[i - 1].<span class="k">type</span>) anomalies.push(<span class="s">`Acción a ${delta} ms de la anterior`</span>);
+<span class="c"> 119</span>      <span class="k">return</span> {
+<span class="c"> 120</span>        i, seq: e.seq, ts: e.ts, offset_ms: t - t0, delta_ms: delta, <span class="k">type</span>: e.<span class="k">type</span>, action: ACTION_LABEL[e.<span class="k">type</span>] ?? e.<span class="k">type</span>,
+<span class="c"> 121</span>        screen: SCREEN[e.<span class="k">type</span>] ?? <span class="s">"inicio"</span>, business: biz, detail, anomalies, hash: e.hash, prev_hash: e.prev_hash,
+<span class="c"> 122</span>      };
+<span class="c"> 123</span>    });
+<span class="c"> 124</span>  
+<span class="c"> 125</span>    <span class="k">const</span> comp = reviewRow ? {
+<span class="c"> 126</span>      review_id: reviewRow.review_id, rating: reviewRow.rating, text: reviewRow.text,
+<span class="c"> 127</span>      compose_ms: reviewRow.compose_ms &gt;= 0 ? reviewRow.compose_ms : null, keystrokes: reviewRow.keystrokes &gt;= 0 ? reviewRow.keystrokes : null,
+<span class="c"> 128</span>      pasted: reviewRow.pasted === 1,
+<span class="c"> 129</span>      chars_per_s: reviewRow.compose_ms &gt; 0 ? round(reviewRow.text.length / (reviewRow.compose_ms / 1000), 1) : null,
+<span class="c"> 130</span>    } : null;
+<span class="c"> 131</span>    <span class="k">const</span> anomaly_count = steps.reduce((a, s) =&gt; a + s.anomalies.length, 0);
+<span class="c"> 132</span>    <span class="k">const</span> verdict: string[] = [];
+<span class="c"> 133</span>    <span class="k">if</span> (steps.some((s) =&gt; s.anomalies.some((a) =&gt; a.startsWith(<span class="s">"Publica sin visitar"</span>)))) verdict.push(<span class="s">"La reseña se publicó sin interacción previa con el negocio."</span>);
+<span class="c"> 134</span>    <span class="k">if</span> (comp?.pasted || (comp?.chars_per_s ?? 0) &gt; 15) verdict.push(<span class="s">"La composición del texto no es compatible con escritura humana en el formulario."</span>);
+<span class="c"> 135</span>    <span class="k">if</span> (steps.some((s) =&gt; s.anomalies.some((a) =&gt; a.startsWith(<span class="s">"Navegador automatizado"</span>)))) verdict.push(<span class="s">"La sesión declara un navegador controlado por automatización."</span>);
+<span class="c"> 136</span>    <span class="k">if</span> (!verdict.length) verdict.push(<span class="s">"La secuencia es compatible con uso habitual de la plataforma."</span>);</pre></div></body></html>

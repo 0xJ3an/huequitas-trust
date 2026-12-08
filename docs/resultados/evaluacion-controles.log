@@ -1,0 +1,37 @@
+Escenarios nuevos cargados: 0
+[mcp] Huequitas Trust MCP escuchando en http://127.0.0.1:3333/mcp
+[mcp] Componentes autorizados: servicio-analitico (read:basic) · panel-forense (read:basic, read:forensic, read:profile) · asistente-ia (read:basic, read:profile) · agente-investigador (read:basic, read:profile, write:review_queue)
+Análisis vía MCP: 0 correctos, 0 con error
+Reevaluación retrospectiva: 148 casos revisados, 0 con nueva versión
+
+Evaluación de controles con datos demo: 10/10
+✔ E1 Reseña auténtica con modismos ecuatorianos
+    esperado: Polaridad positiva; muletillas sin negación; IPR bajo
+    obtenido: 8 expresiones (de ley, buena nota, calientito, full, no ve, nomas, nano, panas); polaridad 1.00; IPR 5.3
+✔ E2 5★ y 1★ al mismo negocio en 40 min
+    esperado: Contradicción alta; par «contradictorio»
+    obtenido: Calificación opuesta sobre el mismo negocio (alta); par: contradictorio
+✔ E3 Mismo texto enviado dos veces en 20 s
+    esperado: «Doble envío (error técnico)», sin contradicción
+    obtenido: par: doble_envio; contradicciones: 0
+✔ E4 Segunda visita 9 días después con otros platos
+    esperado: «Experiencias diferentes» (legítimo)
+    obtenido: par: experiencias_diferentes — Separadas 9 días, con texto distinto y mención explícita de una nueva visita; se mencionan otros platos (tigrillo, patacones).
+✔ E5 «Primera vez que vengo» tras reseñar el mismo negocio
+    esperado: «Primera vez» en un negocio ya reseñado
+    obtenido: Afirma que es su primera visita a Fritada La Tradición, pero la cuenta ya lo había reseñado 2 día(s) antes.
+✔ E6 Mismo texto: 5★ en un negocio y 1★ en otro
+    esperado: Texto reutilizado con sentido opuesto
+    obtenido: El mismo texto (similitud 1.00) se usa con 5★ en Café de La Ronda y 1★ en Helados de Paila Rosalía: la opinión no describe una experiencia concreta.
+✔ E7 Reseña llegada por el conector de la base (sin rastreador)
+    esperado: «Visita al perfil» = sin datos (no anomalía)
+    obtenido: origen huequitas-db; cobertura minima (45 %); visita: sin_datos
+✔ E8 Rastreador activo, publica sin visitar el perfil y pega el texto
+    esperado: «Visita al perfil» = anomalía; marcada en el grafo
+    obtenido: origen simulator; visita: anomalia; replay: nodo «Visita al perfil · no ocurrió»
+✔ E9 Dos cuentas copian después el texto de una reseña
+    esperado: Nueva versión con IPR′ > IPR original; v1 intacta; cadena íntegra
+    obtenido: v1 38.8 (modelo_inicial) → v3 72.0; 3 versiones; cadena íntegra
+✔ E10 Reseña con IPR bajo y reporte externo del negocio
+    esperado: Caso abierto «alta» sin cambiar el IPR
+    obtenido: CASE-4BE8E54881: escalado high; IPR del modelo 7.6 (sin cambios)

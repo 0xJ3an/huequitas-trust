@@ -1,0 +1,20 @@
+$ railway service status (proyecto appealing-wisdom · entorno production)
+  panel → SUCCESS
+  mcp → SUCCESS
+  Postgres → SUCCESS
+
+$ curl https://panel-production-97be1e6d.up.railway.app/api/health
+{
+  "status": "ok",
+  "service": "huequitas-trust-panel",
+  "time": "2026-12-08T02:40:30.914Z",
+  "database": "ok",
+  "mcp": "ok",
+  "event_chain": "intact",
+  "events": 34
+}
+
+$ curl -i https://panel-production-97be1e6d.up.railway.app/api/mcp   (sin token)
+  HTTP 401  → el MCP no es accesible sin token; el servicio mcp solo escucha en la red privada
+$ curl -i https://panel-production-97be1e6d.up.railway.app/alertas   (sin sesión)
+  HTTP 307  → redirección a /login

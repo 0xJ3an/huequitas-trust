@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Producción en Railway — servicios, salud y aislamiento</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">Producción en Railway — servicios, salud y aislamiento</span></div><pre><span class="p">$ railway service status (proyecto appealing-wisdom · entorno production)</span>
+  panel → <span class="ok">SUCCESS</span>
+  mcp → <span class="ok">SUCCESS</span>
+  Postgres → <span class="ok">SUCCESS</span>
+
+<span class="p">$ curl https://panel-production-97be1e6d.up.railway.app/api/health</span>
+{
+  "status": <span class="ok">"ok"</span>,
+  "service": "huequitas-trust-panel",
+  "time": "2026-12-08T02:40:30.914Z",
+  "database": <span class="ok">"ok"</span>,
+  "mcp": <span class="ok">"ok"</span>,
+  "event_chain": <span class="ok">"intact"</span>,
+  "events": 34
+}
+
+<span class="p">$ curl -i https://panel-production-97be1e6d.up.railway.app/api/mcp   (sin token)</span>
+  HTTP 401  → el MCP no es accesible sin token; el servicio mcp solo escucha en la red privada
+<span class="p">$ curl -i https://panel-production-97be1e6d.up.railway.app/alertas   (sin sesión)</span>
+  HTTP 307  → redirección a /login
+</pre></div></body></html>

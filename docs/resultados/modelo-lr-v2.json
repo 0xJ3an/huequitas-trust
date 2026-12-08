@@ -1,0 +1,246 @@
+{
+  "model_version": "lr-v2",
+  "created_at": "2026-12-05T03:58:57.267Z",
+  "dataset_hash": "8fd808e09a68e829ab68f0f6c4425f6194fc052c765dc3e9d7293f8a49878bf0",
+  "split": {
+    "train": 90,
+    "validation": 20,
+    "test": 21
+  },
+  "coefficients": {
+    "x1_text_similarity": 0.234111,
+    "x2_extreme_polarity": 0.79361,
+    "x3_text_rating_inconsistency": 0.356599,
+    "x4_recent_account_risk": 0.250982,
+    "x5_abnormal_review_frequency": -0.074308,
+    "x6_session_behavior_risk": 1.691267,
+    "x7_business_activity_concentration": -0.06301,
+    "x8_account_relationship_signal": 0.470291,
+    "x9_generated_text_likelihood": 1.219922
+  },
+  "intercept": -0.378647,
+  "metrics": {
+    "validation": {
+      "n": 20,
+      "positives": 2,
+      "threshold_ipr": 60,
+      "tp": 1,
+      "fp": 0,
+      "tn": 18,
+      "fn": 1,
+      "accuracy": 0.95,
+      "precision": 1,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "auc": 0.6667,
+      "brier": 0.0578,
+      "calibration": [
+        {
+          "bin": "0.0–0.2",
+          "mean_predicted": 0.062,
+          "observed_rate": 0.059,
+          "n": 17
+        },
+        {
+          "bin": "0.2–0.4",
+          "mean_predicted": 0.252,
+          "observed_rate": 0,
+          "n": 2
+        },
+        {
+          "bin": "0.4–0.6",
+          "mean_predicted": 0,
+          "observed_rate": 0,
+          "n": 0
+        },
+        {
+          "bin": "0.6–0.8",
+          "mean_predicted": 0,
+          "observed_rate": 0,
+          "n": 0
+        },
+        {
+          "bin": "0.8–1.0",
+          "mean_predicted": 0.991,
+          "observed_rate": 1,
+          "n": 1
+        }
+      ],
+      "per_level": [
+        {
+          "level": "none",
+          "n": 17,
+          "positive_rate": 0.059
+        },
+        {
+          "level": "low",
+          "n": 2,
+          "positive_rate": 0
+        },
+        {
+          "level": "medium",
+          "n": 0,
+          "positive_rate": 0
+        },
+        {
+          "level": "high",
+          "n": 0,
+          "positive_rate": 0
+        },
+        {
+          "level": "critical",
+          "n": 1,
+          "positive_rate": 1
+        }
+      ]
+    },
+    "test": {
+      "n": 21,
+      "positives": 5,
+      "threshold_ipr": 60,
+      "tp": 5,
+      "fp": 1,
+      "tn": 15,
+      "fn": 0,
+      "accuracy": 0.9524,
+      "precision": 0.8333,
+      "recall": 1,
+      "f1": 0.9091,
+      "auc": 1,
+      "brier": 0.0402,
+      "calibration": [
+        {
+          "bin": "0.0–0.2",
+          "mean_predicted": 0.043,
+          "observed_rate": 0,
+          "n": 15
+        },
+        {
+          "bin": "0.2–0.4",
+          "mean_predicted": 0,
+          "observed_rate": 0,
+          "n": 0
+        },
+        {
+          "bin": "0.4–0.6",
+          "mean_predicted": 0,
+          "observed_rate": 0,
+          "n": 0
+        },
+        {
+          "bin": "0.6–0.8",
+          "mean_predicted": 0,
+          "observed_rate": 0,
+          "n": 0
+        },
+        {
+          "bin": "0.8–1.0",
+          "mean_predicted": 0.975,
+          "observed_rate": 0.833,
+          "n": 6
+        }
+      ],
+      "per_level": [
+        {
+          "level": "none",
+          "n": 15,
+          "positive_rate": 0
+        },
+        {
+          "level": "low",
+          "n": 0,
+          "positive_rate": 0
+        },
+        {
+          "level": "medium",
+          "n": 0,
+          "positive_rate": 0
+        },
+        {
+          "level": "high",
+          "n": 0,
+          "positive_rate": 0
+        },
+        {
+          "level": "critical",
+          "n": 6,
+          "positive_rate": 0.833
+        }
+      ]
+    },
+    "overall": {
+      "n": 131,
+      "positives": 42,
+      "threshold_ipr": 60,
+      "tp": 36,
+      "fp": 2,
+      "tn": 87,
+      "fn": 6,
+      "accuracy": 0.9389,
+      "precision": 0.9474,
+      "recall": 0.8571,
+      "f1": 0.9,
+      "auc": 0.9778,
+      "brier": 0.0423,
+      "calibration": [
+        {
+          "bin": "0.0–0.2",
+          "mean_predicted": 0.053,
+          "observed_rate": 0.024,
+          "n": 84
+        },
+        {
+          "bin": "0.2–0.4",
+          "mean_predicted": 0.26,
+          "observed_rate": 0.286,
+          "n": 7
+        },
+        {
+          "bin": "0.4–0.6",
+          "mean_predicted": 0.482,
+          "observed_rate": 1,
+          "n": 2
+        },
+        {
+          "bin": "0.6–0.8",
+          "mean_predicted": 0,
+          "observed_rate": 0,
+          "n": 0
+        },
+        {
+          "bin": "0.8–1.0",
+          "mean_predicted": 0.969,
+          "observed_rate": 0.947,
+          "n": 38
+        }
+      ],
+      "per_level": [
+        {
+          "level": "none",
+          "n": 84,
+          "positive_rate": 0.024
+        },
+        {
+          "level": "low",
+          "n": 7,
+          "positive_rate": 0.286
+        },
+        {
+          "level": "medium",
+          "n": 2,
+          "positive_rate": 1
+        },
+        {
+          "level": "high",
+          "n": 2,
+          "positive_rate": 0.5
+        },
+        {
+          "level": "critical",
+          "n": 36,
+          "positive_rate": 0.972
+        }
+      ]
+    }
+  }
+}

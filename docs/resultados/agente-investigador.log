@@ -1,0 +1,21 @@
+
+
+
+■ CASE-3958D07857 · modo playbook · intentos 1 · ACEPTADO inv_3c7ae26b395f
+   1. ✔ get_investigation_rules    10 reglas (rules-v1)
+   2. ✔ get_analysis_result        IPR 99.1 · high · 2 dimensiones
+   3. ✔ get_review_context         1★ · 251 car. · pegado=true
+   4. ✔ get_session_replay         5 pasos · 3 anomalías · La composición del texto no es compatible con escritura humana en el formulario.
+   5. ✔ get_user_activity_summary  cuenta 114 h · 5 reseñas/24 h · disp. compartido con 0
+   6. ✔ find_behavioral_replicas   10 réplicas · 10 fuertes (≥0,80)
+   7. ✔ get_similarity_summary     similitud máx. 1 · 1 casi duplicadas
+   8. ✔ get_entity_graph           usuarios 1 · dispositivos_compartidos 1 · redes_compartidas 1 · negocios 4 · resenas 7 · similitudes 0
+   9. ✔ list_user_sessions         2 sesión(es)
+  10. ✔ get_session_replay         4 pasos · 5 anomalías · La reseña se publicó sin interacción previa con el negocio.
+  11. ✔ list_user_sessions         2 sesión(es)
+  12. ✔ get_session_replay         4 pasos · 5 anomalías · La reseña se publicó sin interacción previa con el negocio.
+  13. ✔ list_user_sessions         2 sesión(es)
+  14. ✔ get_session_replay         5 pasos · 4 anomalías · La reseña se publicó sin interacción previa con el negocio.
+  15. ✔ list_user_sessions         2 sesión(es)
+  16. ✔ get_session_replay         4 pasos · 5 anomalías · La reseña se publicó sin interacción previa con el negocio.
+  17. ✔ submit_for_human_review    ACEPTADO → inv_3c7ae26b395f

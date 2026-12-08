@@ -1,0 +1,48 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/investigation.ts — reglas R1–R10 validadas por el servidor</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/investigation.ts — reglas R1–R10 validadas por el servidor</span></div><pre><span class="c">  60</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> validateDossier(d: Dossier): Promise&lt;{ violations: Violation[]; checked: Record&lt;string, unknown&gt;; }&gt; {
+<span class="c">  61</span>    <span class="k">const</span> v: Violation[] = [];
+<span class="c">  62</span>    <span class="k">const</span> alert = <span class="k">await</span> get&lt;{ user_hash: string; business_hash: string; review_id: string }&gt;(<span class="s">"SELECT user_hash, business_hash, review_id FROM alerts WHERE case_id=?"</span>, d.case_id);
+<span class="c">  63</span>    <span class="k">const</span> analysis = <span class="k">await</span> latestAnalysisForCase(d.case_id);
+<span class="c">  64</span>    <span class="k">if</span> (!alert || !analysis) <span class="k">return</span> { violations: [{ rule: <span class="s">"R2"</span>, message: <span class="s">`El caso ${d.case_id} no existe`</span> }], checked: {} };
+<span class="c">  65</span>  
+<span class="c">  66</span>  <span class="c">  // R3</span>
+<span class="c">  67</span>    <span class="k">if</span> (d.findings.length &lt; 2) v.push({ rule: <span class="s">"R3"</span>, message: <span class="s">`Se presentaron ${d.findings.length} hallazgo(s); se requieren al menos 2.`</span> });
+<span class="c">  68</span>  
+<span class="c">  69</span>  <span class="c">  // R2 — cada seq debe existir y pertenecer al caso (usuario, negocio, reseña) o a una cuenta relacionada declarada</span>
+<span class="c">  70</span>    <span class="k">const</span> allowedUsers = <span class="k">new</span> Set([alert.user_hash, ...d.related_accounts]);
+<span class="c">  71</span>    <span class="k">const</span> seqs = [...<span class="k">new</span> Set(d.findings.flatMap((f) =&gt; f.evidence_seqs))];
+<span class="c">  72</span>    <span class="k">const</span> rows = seqs.length ? <span class="k">await</span> all&lt;{ seq: number; user_hash: string | null; business_hash: string | null; review_id: string | null }&gt;(
+<span class="c">  73</span>      <span class="s">`SELECT seq, user_hash, business_hash, review_id FROM events WHERE seq IN (${seqs.map(() =&gt; "?").join(",")})`</span>, ...seqs) : [];
+<span class="c">  74</span>    <span class="k">const</span> found = <span class="k">new</span> Map(rows.map((r) =&gt; [r.seq, r]));
+<span class="c">  75</span>    <span class="k">const</span> missing = seqs.filter((s) =&gt; !found.has(s));
+<span class="c">  76</span>    <span class="k">if</span> (missing.length) v.push({ rule: <span class="s">"R2"</span>, message: <span class="s">`Eventos citados inexistentes: ${missing.slice(0, 8).join(", ")}`</span> });
+<span class="c">  77</span>    <span class="k">const</span> foreign = rows.filter((r) =&gt; !(r.user_hash &amp;&amp; allowedUsers.has(r.user_hash)) &amp;&amp; r.business_hash !== alert.business_hash &amp;&amp; r.review_id !== alert.review_id).map((r) =&gt; r.seq);
+<span class="c">  78</span>    <span class="k">if</span> (foreign.length) v.push({ rule: <span class="s">"R2"</span>, message: <span class="s">`Eventos citados ajenos al caso y a las cuentas relacionadas declaradas: ${foreign.slice(0, 8).join(", ")}`</span> });
+<span class="c">  79</span>  <span class="c">  // cada cuenta relacionada declarada debe tener evidencia citada</span>
+<span class="c">  80</span>    <span class="k">const</span> citedUsers = <span class="k">new</span> Set(rows.map((r) =&gt; r.user_hash));
+<span class="c">  81</span>    <span class="k">const</span> uncited = d.related_accounts.filter((u) =&gt; !citedUsers.has(u));
+<span class="c">  82</span>    <span class="k">if</span> (uncited.length) v.push({ rule: <span class="s">"R2"</span>, message: <span class="s">`Cuentas relacionadas sin evidencia citada: ${uncited.slice(0, 5).join(", ")}`</span> });
+<span class="c">  83</span>  
+<span class="c">  84</span>  <span class="c">  // R4 — proporcionalidad</span>
+<span class="c">  85</span>    <span class="k">const</span> dimsCited = <span class="k">new</span> Set(d.findings.map((f) =&gt; f.dimension));
+<span class="c">  86</span>    <span class="k">const</span> coordinated = d.replicated_pattern &amp;&amp; d.related_accounts.length &gt;= 2 &amp;&amp; !uncited.length;
+<span class="c">  87</span>    <span class="k">const</span> cap = evidenceCap(<span class="s">"critical"</span>, Math.max(analysis.dimensions, [...dimsCited].filter((x) =&gt; x !== <span class="s">"forense"</span>).length), coordinated).level;
+<span class="c">  88</span>    <span class="k">if</span> (LEVEL_ORDER.indexOf(d.suggested_priority as PriorityLevel) &gt; LEVEL_ORDER.indexOf(cap)) {
+<span class="c">  89</span>      v.push({ rule: <span class="s">"R4"</span>, message: <span class="s">`Prioridad "${d.suggested_priority}" desproporcionada: la evidencia respalda como máximo "${cap}".`</span> });
+<span class="c">  90</span>    }
+<span class="c">  91</span>  
+<span class="c">  92</span>  <span class="c">  // R5 / R9 — lenguaje y datos personales</span>
+<span class="c">  93</span>    <span class="k">const</span> corpus = [d.hypothesis, d.limitations, d.recommended_human_action, ...d.findings.map((f) =&gt; f.claim)].join(<span class="s">"\n"</span>);
+<span class="c">  94</span>    <span class="k">for</span> (<span class="k">const</span> re <span class="k">of</span> FORBIDDEN) <span class="k">if</span> (re.test(corpus)) v.push({ rule: re.source.includes(<span class="s">"@"</span>) ? <span class="s">"R9"</span> : <span class="s">"R5"</span>, message: <span class="s">`Expresión no permitida: ${corpus.match(re)?.[0]}`</span> });
+<span class="c">  95</span>  
+<span class="c">  96</span>  <span class="c">  // R6 — calibración</span>
+<span class="c">  97</span>    <span class="k">if</span> (d.confidence &gt; 0.85 &amp;&amp; dimsCited.size &lt; 3) v.push({ rule: <span class="s">"R6"</span>, message: <span class="s">`Confianza ${d.confidence} con solo ${dimsCited.size} dimensión(es) citada(s).`</span> });
+<span class="c">  98</span>  </pre></div></body></html>

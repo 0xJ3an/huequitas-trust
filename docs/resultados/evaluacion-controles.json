@@ -1,0 +1,125 @@
+{
+  "generated_at": "2026-12-08T01:35:20.243Z",
+  "passed": 10,
+  "total": 10,
+  "rows": [
+    {
+      "id": "E1",
+      "escenario": "Reseña auténtica con modismos ecuatorianos",
+      "control": "Español ecuatoriano",
+      "esperado": "Polaridad positiva; muletillas sin negación; IPR bajo",
+      "obtenido": "8 expresiones (de ley, buena nota, calientito, full, no ve, nomas, nano, panas); polaridad 1.00; IPR 5.3",
+      "ok": true
+    },
+    {
+      "id": "E2",
+      "escenario": "5★ y 1★ al mismo negocio en 40 min",
+      "control": "Contradicciones · varias reseñas al mismo negocio",
+      "esperado": "Contradicción alta; par «contradictorio»",
+      "obtenido": "Calificación opuesta sobre el mismo negocio (alta); par: contradictorio",
+      "ok": true
+    },
+    {
+      "id": "E3",
+      "escenario": "Mismo texto enviado dos veces en 20 s",
+      "control": "Varias reseñas al mismo negocio",
+      "esperado": "«Doble envío (error técnico)», sin contradicción",
+      "obtenido": "par: doble_envio; contradicciones: 0",
+      "ok": true
+    },
+    {
+      "id": "E4",
+      "escenario": "Segunda visita 9 días después con otros platos",
+      "control": "Varias reseñas al mismo negocio",
+      "esperado": "«Experiencias diferentes» (legítimo)",
+      "obtenido": "par: experiencias_diferentes — Separadas 9 días, con texto distinto y mención explícita de una nueva visita; se mencionan otros platos (tigrillo, patacones).",
+      "ok": true
+    },
+    {
+      "id": "E5",
+      "escenario": "«Primera vez que vengo» tras reseñar el mismo negocio",
+      "control": "Contradicciones",
+      "esperado": "«Primera vez» en un negocio ya reseñado",
+      "obtenido": "Afirma que es su primera visita a Fritada La Tradición, pero la cuenta ya lo había reseñado 2 día(s) antes.",
+      "ok": true
+    },
+    {
+      "id": "E6",
+      "escenario": "Mismo texto: 5★ en un negocio y 1★ en otro",
+      "control": "Contradicciones",
+      "esperado": "Texto reutilizado con sentido opuesto",
+      "obtenido": "El mismo texto (similitud 1.00) se usa con 5★ en Café de La Ronda y 1★ en Helados de Paila Rosalía: la opinión no describe una experiencia concreta.",
+      "ok": true
+    },
+    {
+      "id": "E7",
+      "escenario": "Reseña llegada por el conector de la base (sin rastreador)",
+      "control": "Cobertura de telemetría",
+      "esperado": "«Visita al perfil» = sin datos (no anomalía)",
+      "obtenido": "origen huequitas-db; cobertura minima (45 %); visita: sin_datos",
+      "ok": true
+    },
+    {
+      "id": "E8",
+      "escenario": "Rastreador activo, publica sin visitar el perfil y pega el texto",
+      "control": "Cobertura de telemetría · replay",
+      "esperado": "«Visita al perfil» = anomalía; marcada en el grafo",
+      "obtenido": "origen simulator; visita: anomalia; replay: nodo «Visita al perfil · no ocurrió»",
+      "ok": true
+    },
+    {
+      "id": "E9",
+      "escenario": "Dos cuentas copian después el texto de una reseña",
+      "control": "Reevaluación retrospectiva · versionado",
+      "esperado": "Nueva versión con IPR′ > IPR original; v1 intacta; cadena íntegra",
+      "obtenido": "v1 38.8 (modelo_inicial) → v3 72.0; 3 versiones; cadena íntegra",
+      "ok": true
+    },
+    {
+      "id": "E10",
+      "escenario": "Reseña con IPR bajo y reporte externo del negocio",
+      "control": "Escalamiento independiente del IPR",
+      "esperado": "Caso abierto «alta» sin cambiar el IPR",
+      "obtenido": "CASE-4BE8E54881: escalado high; IPR del modelo 7.6 (sin cambios)",
+      "ok": true
+    }
+  ],
+  "cases": {
+    "eval-e1-ec": {
+      "review_id": "rev_810ac8c491d67d6b",
+      "case_id": "CASE-810AC8C491",
+      "session_id": "ses_ebb4b0d165cde7d9",
+      "user_hash": "usr_f2c28a3b0849ff10"
+    },
+    "eval-e2-b": {
+      "review_id": "rev_193f8e2007bc0399",
+      "case_id": "CASE-193F8E2007",
+      "session_id": "ses_a010cd369c3ddd2a",
+      "user_hash": "usr_08fb923ac6b856dd"
+    },
+    "eval-e9-orig": {
+      "review_id": "rev_bcb0c210db516f4f",
+      "case_id": "CASE-BCB0C210DB",
+      "session_id": "ses_809329bf3410643f",
+      "user_hash": "usr_1e4cc624b5fff55b"
+    },
+    "eval-e10": {
+      "review_id": "rev_4be8e54881861ad3",
+      "case_id": "CASE-4BE8E54881",
+      "session_id": "ses_2785c152d124700c",
+      "user_hash": "usr_055b03d39b2fc932"
+    },
+    "eval-e7-db": {
+      "review_id": "rev_8a75387cbcccc01c",
+      "case_id": "CASE-8A75387CBC",
+      "session_id": "ses_7a1f3d81b43cfcc8",
+      "user_hash": "usr_5bbb33b4a996b56c"
+    },
+    "eval-e8-tr": {
+      "review_id": "rev_984480e7195f963b",
+      "case_id": "CASE-984480E719",
+      "session_id": "ses_89202b2beada35e6",
+      "user_hash": "usr_e4dfba65fe91ad76"
+    }
+  }
+}

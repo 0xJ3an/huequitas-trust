@@ -1,0 +1,60 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/anchors.ts — anclaje externo RFC 3161 de las cabezas de las cadenas</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/anchors.ts — anclaje externo RFC 3161 de las cabezas de las cadenas</span></div><pre><span class="c">  50</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> anchorNow(actor: string, opts: { tsas?: string[]; onlyIfChanged?: boolean } = {}) {
+<span class="c">  51</span>    <span class="k">const</span> tsas = opts.tsas ?? configuredTsas();
+<span class="c">  52</span>    <span class="k">if</span> (!tsas.length) <span class="k">return</span> { ok: false, error: <span class="s">"Anclaje externo deshabilitado (ANCHOR_TSA_URLS=off)"</span>, anchors: [] as AnchorRow[] };
+<span class="c">  53</span>    <span class="k">const</span> ev = <span class="k">await</span> verifyEventChain();
+<span class="c">  54</span>    <span class="k">const</span> cu = <span class="k">await</span> verifyCustodyChain();
+<span class="c">  55</span>    <span class="k">if</span> (!ev.ok || !cu.ok) <span class="k">return</span> { ok: false, error: <span class="s">`No se ancla un registro alterado (eventos ${ev.ok ? "íntegros" : `</span>rotos en seq ${ev.first_broken_seq}<span class="s">`}, custodia ${cu.ok ? "íntegra" : `</span>rota en seq ${cu.first_broken_seq}<span class="s">`})`</span>, anchors: [] };
+<span class="c">  56</span>    <span class="k">const</span> evSeq = Number((<span class="k">await</span> get&lt;{ s: number }&gt;(<span class="s">"SELECT MAX(seq) AS s FROM events"</span>))?.s ?? 0);
+<span class="c">  57</span>    <span class="k">const</span> last = <span class="k">await</span> get&lt;{ digest: string; events_seq: number; custody_seq: number }&gt;(<span class="s">"SELECT digest, events_seq, custody_seq FROM anchors WHERE status='anchored' ORDER BY created_at DESC LIMIT 1"</span>);
+<span class="c">  58</span>    <span class="k">if</span> (opts.onlyIfChanged &amp;&amp; last &amp;&amp; Number(last.events_seq) === evSeq &amp;&amp; Number(last.custody_seq) === cu.seq) <span class="k">return</span> { ok: true, skipped: true, anchors: [] };
+<span class="c">  59</span>    <span class="k">const</span> state = { events_seq: evSeq, events_head: ev.head_hash, custody_seq: cu.seq, custody_head: cu.head, prev_anchor: last?.digest ?? null };
+<span class="c">  60</span>    <span class="k">const</span> digest = anchorDigest(state);
+<span class="c">  61</span>    <span class="k">const</span> created: AnchorRow[] = [];
+<span class="c">  62</span>    <span class="k">for</span> (<span class="k">const</span> url <span class="k">of</span> tsas) {
+<span class="c">  63</span>      <span class="k">const</span> row: AnchorRow = { anchor_id: newId(<span class="s">"anc"</span>), created_at: <span class="k">new</span> Date().toISOString(), ...state, digest, tsa_url: url, status: <span class="s">"failed"</span>, gen_time: null, serial: null, signer: null, chain_trusted: null, token_b64: null, error: null, requested_by: actor };
+<span class="c">  64</span>      <span class="k">try</span> {
+<span class="c">  65</span>        <span class="k">const</span> { token, verification: v } = <span class="k">await</span> requestTimeStamp(url, digest);
+<span class="c">  66</span>        Object.assign(row, { status: v.ok ? <span class="s">"anchored"</span> : <span class="s">"invalid"</span>, gen_time: v.gen_time, serial: v.serial, signer: v.signer, chain_trusted: v.chain_trusted ? 1 : 0, token_b64: token.toString(<span class="s">"base64"</span>), error: v.errors.join(<span class="s">"; "</span>) || null });
+<span class="c">  67</span>      } <span class="k">catch</span> (e) { row.error = (e as Error).message.slice(0, 300); }
+<span class="c">  68</span>      <span class="k">await</span> run(<span class="s">`INSERT INTO anchors(anchor_id,created_at,events_seq,events_head,custody_seq,custody_head,prev_anchor,digest,tsa_url,status,gen_time,serial,signer,chain_trusted,token_b64,error,requested_by)</span>
+<span class="c">  69</span>                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)<span class="s">`, row.anchor_id, row.created_at, row.events_seq, row.events_head, row.custody_seq, row.custody_head, row.prev_anchor,</span>
+<span class="c">  70</span>        row.digest, row.tsa_url, row.status, row.gen_time, row.serial, row.signer, row.chain_trusted, row.token_b64, row.error, row.requested_by);
+<span class="c">  71</span>      created.push(row);
+<span class="c">  72</span>    }
+<span class="c">  73</span>    <span class="k">await</span> recordCustody(null, null, actor, <span class="s">"anclaje_externo"</span>, <span class="s">"Sellado de tiempo RFC 3161 de las cabezas de las cadenas de eventos y custodia"</span>,
+<span class="c">  74</span>      { digest, events_seq: evSeq, custody_seq: cu.seq, tsas: created.map((c) =&gt; ({ tsa: <span class="k">new</span> URL(c.tsa_url).host, status: c.status, gen_time: c.gen_time })) });
+<span class="c">  75</span>    <span class="k">return</span> { ok: created.some((c) =&gt; c.status === <span class="s">"anchored"</span>), digest, anchors: created };
+<span class="c">  76</span>  }
+<span class="c">  77</span>  
+<span class="c">  78</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> listAnchors(limit = 50): Promise&lt;AnchorRow[]&gt; {
+<span class="c">  79</span>    <span class="k">return</span> all&lt;AnchorRow&gt;(<span class="s">"SELECT * FROM anchors ORDER BY created_at DESC LIMIT ?"</span>, limit);
+<span class="c">  80</span>  }
+<span class="c">  81</span>  
+<span class="c">  82</span>  <span class="c">/** Verificación independiente de un anclaje: recalcula las cabezas de ambas cadenas en esos puntos y valida el token. */</span>
+<span class="c">  83</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> verifyAnchor(anchorId: string, actor?: string) {
+<span class="c">  84</span>    <span class="k">const</span> a = <span class="k">await</span> get&lt;AnchorRow&gt;(<span class="s">"SELECT * FROM anchors WHERE anchor_id=?"</span>, anchorId);
+<span class="c">  85</span>    <span class="k">if</span> (!a) <span class="k">return</span> null;
+<span class="c">  86</span>    <span class="k">const</span> evRow = <span class="k">await</span> get&lt;{ hash: string }&gt;(<span class="s">"SELECT hash FROM events WHERE seq=?"</span>, a.events_seq);
+<span class="c">  87</span>    <span class="k">const</span> chain = <span class="k">await</span> verifyEventChain();
+<span class="c">  88</span>    <span class="k">const</span> eventsOk = !!evRow &amp;&amp; evRow.hash === a.events_head &amp;&amp; (chain.ok || (chain.first_broken_seq ?? Infinity) &gt; Number(a.events_seq));
+<span class="c">  89</span>    <span class="k">const</span> cu = <span class="k">await</span> verifyCustodyChain(Number(a.custody_seq));
+<span class="c">  90</span>    <span class="k">const</span> custodyOk = cu.ok &amp;&amp; cu.head === a.custody_head;
+<span class="c">  91</span>    <span class="k">const</span> digestOk = anchorDigest(a) === a.digest;
+<span class="c">  92</span>    <span class="k">const</span> token = a.token_b64 ? verifyTimeStamp(Buffer.<span class="k">from</span>(a.token_b64, <span class="s">"base64"</span>), a.digest) : null;
+<span class="c">  93</span>    <span class="k">const</span> result = {
+<span class="c">  94</span>      anchor_id: a.anchor_id, tsa: a.tsa_url, gen_time: token?.gen_time ?? a.gen_time, events_seq: Number(a.events_seq), custody_seq: Number(a.custody_seq),
+<span class="c">  95</span>      events_ok: eventsOk, custody_ok: custodyOk, digest_ok: digestOk, token_ok: !!token?.ok, signer: token?.signer ?? null, chain_trusted: !!token?.chain_trusted,
+<span class="c">  96</span>      ok: eventsOk &amp;&amp; custodyOk &amp;&amp; digestOk &amp;&amp; !!token?.ok, errors: token?.errors ?? [<span class="s">"Sin token de sellado"</span>], verified_at: <span class="k">new</span> Date().toISOString(),
+<span class="c">  97</span>    };
+<span class="c">  98</span>    <span class="k">if</span> (actor) <span class="k">await</span> recordCustody(null, null, actor, <span class="s">"verificacion_anclaje"</span>, <span class="s">"Verificación independiente de un anclaje externo"</span>, { anchor_id: a.anchor_id, ok: result.ok });
+<span class="c">  99</span>    <span class="k">return</span> result;
+<span class="c"> 100</span>  }</pre></div></body></html>

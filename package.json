@@ -1,0 +1,39 @@
+{
+  "name": "huequitas-trust",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Metodología de ciberseguridad asistida por IA para detección de reseñas fraudulentas y trazabilidad forense (Huequitas.com) — servidor MCP + servicio analítico + panel de monitorización",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n mcp,panel -c magenta,cyan \"npm:dev:mcp\" \"npm:dev:panel\"",
+    "dev:mcp": "npm run dev -w @huequitas/mcp-server",
+    "dev:panel": "npm run dev -w panel",
+    "train": "tsx --env-file=.env scripts/train.ts",
+    "test": "node --test --import tsx packages/core/test/*.test.ts",
+    "typecheck": "tsc -p packages/core && tsc -p packages/analyzer && tsc -p apps/mcp-server",
+    "pipeline": "tsx --env-file=.env scripts/pipeline.ts",
+    "test:security": "tsx --env-file=.env scripts/security-tests.ts",
+    "investigate": "tsx --env-file=.env scripts/investigate.ts",
+    "build": "node scripts/railway-build.mjs",
+    "start": "node scripts/railway-start.mjs",
+    "connector:check": "tsx --env-file=.env scripts/connector-check.ts",
+    "test:functional": "tsx --env-file=.env scripts/functional-tests.ts",
+    "test:moderation": "tsx --env-file=.env scripts/moderation-tests.ts",
+    "test:adversarial": "tsx --env-file=.env scripts/adversarial-tests.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3",
+    "@types/node": "^24.0.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "tsx": "^4.23.15"
+  }
+}

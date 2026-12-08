@@ -1,0 +1,34 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>apps/panel/components/replay-player.tsx — geometría del grafo del proceso y pasos fantasma</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">apps/panel/components/replay-player.tsx — geometría del grafo del proceso y pasos fantasma</span></div><pre><span class="c">  52</span>  <span class="c">  // ---- Geometría del grafo: un nodo por evento (columna = orden), un carril por etapa del proceso</span>
+<span class="c">  53</span>    <span class="k">const</span> { lanes, nodes, ghosts, width, height } = useMemo(() =&gt; {
+<span class="c">  54</span>  <span class="c">    // Pasos fantasma: lo que el proceso habitual tendría y no ocurrió (o no pudo observarse)</span>
+<span class="c">  55</span>      <span class="k">const</span> gh: Ghost[] = [];
+<span class="c">  56</span>      <span class="k">let</span> shift = 0;
+<span class="c">  57</span>      <span class="k">const</span> colOf: number[] = [];
+<span class="c">  58</span>      steps.forEach((s, k) =&gt; {
+<span class="c">  59</span>        <span class="k">if</span> (s.<span class="k">type</span> === <span class="s">"review.create"</span> || s.<span class="k">type</span> === <span class="s">"review.form_open"</span>) {
+<span class="c">  60</span>          <span class="k">if</span> (s.anomalies.some((a) =&gt; a.startsWith(<span class="s">"Publica sin visitar"</span>)) &amp;&amp; !gh.some((g) =&gt; g.lane === <span class="s">"negocio"</span>)) {
+<span class="c">  61</span>            gh.push({ lane: <span class="s">"negocio"</span>, x: k + shift, label: <span class="s">"Visita al perfil · no ocurrió"</span>, kind: <span class="s">"ausente"</span>, before: k }); shift++;
+<span class="c">  62</span>          } <span class="k">else</span> <span class="k">if</span> (s.detail.includes(<span class="s">"sin telemetría de navegación"</span>) &amp;&amp; !gh.length) {
+<span class="c">  63</span>            gh.push({ lane: <span class="s">"inicio"</span>, x: k + shift, label: <span class="s">"Navegación · sin datos"</span>, kind: <span class="s">"sin_datos"</span>, before: k }); shift++;
+<span class="c">  64</span>          }
+<span class="c">  65</span>        }
+<span class="c">  66</span>        colOf[k] = k + shift;
+<span class="c">  67</span>      });
+<span class="c">  68</span>      <span class="k">const</span> used = <span class="k">new</span> Set([...steps.map((s) =&gt; s.screen), ...gh.map((g) =&gt; g.lane)]);
+<span class="c">  69</span>      <span class="k">const</span> ls = LANES.filter((l) =&gt; used.has(l.key));
+<span class="c">  70</span>      <span class="k">for</span> (<span class="k">const</span> s <span class="k">of</span> steps) <span class="k">if</span> (!ls.some((l) =&gt; l.key === s.screen)) ls.push({ key: s.screen, label: s.screen });
+<span class="c">  71</span>      <span class="k">const</span> laneY = (k: string) =&gt; TOP + ls.findIndex((l) =&gt; l.key === k) * LANE_H + (LANE_H - NODE_H) / 2;
+<span class="c">  72</span>      <span class="k">const</span> ns = steps.map((s, k) =&gt; ({ s, x: LABEL_W + colOf[k] * COL_W + 10, y: laneY(s.screen) }));
+<span class="c">  73</span>      <span class="k">const</span> gs = gh.map((g) =&gt; ({ ...g, px: LABEL_W + g.x * COL_W + 10, py: laneY(g.lane) }));
+<span class="c">  74</span>      <span class="k">const</span> cols = steps.length + shift;
+<span class="c">  75</span>      <span class="k">return</span> { lanes: ls, nodes: ns, ghosts: gs, width: LABEL_W + cols * COL_W + 20, height: TOP * 2 + ls.length * LANE_H };
+<span class="c">  76</span>    }, [steps]);</pre></div></body></html>

@@ -1,0 +1,14 @@
+# Lo que NO se sube a Railway (secretos, datos locales, artefactos de compilación y documentación pesada)
+node_modules/
+**/node_modules/
+.next/
+**/.next/
+.env
+.env.*
+!.env.example
+data/
+docs/
+.playwright-mcp/
+.claude/
+*.log
+**/tsconfig.tsbuildinfo

@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>apps/mcp-server/src/server.ts — control de alcance, tasa y auditoría</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">apps/mcp-server/src/server.ts — control de alcance, tasa y auditoría</span></div><pre><span class="c">  70</span>  <span class="c">  /** Envoltura de control: alcance → límite de tasa → ejecución → auditoría. */</span>
+<span class="c">  71</span>    <span class="k">async</span> <span class="k">function</span> guarded&lt;T&gt;(operation: string, resources: string[], scope: Scope, params: Record&lt;string, unknown&gt;, fn: () =&gt; T | null | Promise&lt;T | null&gt;) {
+<span class="c">  72</span>      <span class="k">const</span> id = newMcpRequestId();
+<span class="c">  73</span>      <span class="k">const</span> started = performance.now();
+<span class="c">  74</span>      <span class="k">const</span> base = { mcp_request_id: id, requesting_component: principal.component, transport: principal.transport, operation, resources_accessed: resources, params };
+<span class="c">  75</span>      <span class="k">try</span> {
+<span class="c">  76</span>        <span class="k">if</span> (!principal.scopes.includes(scope)) <span class="k">throw</span> <span class="k">new</span> AccessDenied(<span class="s">`El componente "${principal.component}" no posee el alcance ${scope}`</span>);
+<span class="c">  77</span>        <span class="k">if</span> (!allow(principal.component)) {
+<span class="c">  78</span>          <span class="k">await</span> logMcpRequest({ ...base, status: <span class="s">"rate_limited"</span>, duration_ms: performance.now() - started, error: <span class="s">"rate limit"</span> });
+<span class="c">  79</span>          <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Límite de consultas excedido; reintente más tarde"</span>);
+<span class="c">  80</span>        }
+<span class="c">  81</span>        <span class="k">const</span> out = <span class="k">await</span> fn();
+<span class="c">  82</span>        <span class="k">if</span> (out === null || out === undefined) <span class="k">throw</span> <span class="k">new</span> NotFound(<span class="s">"Recurso no encontrado"</span>);
+<span class="c">  83</span>        <span class="k">await</span> logMcpRequest({ ...base, status: <span class="s">"ok"</span>, duration_ms: performance.now() - started, output: out });
+<span class="c">  84</span>        <span class="k">return</span> { id, out };
+<span class="c">  85</span>      } <span class="k">catch</span> (e) {
+<span class="c">  86</span>        <span class="k">const</span> status = e instanceof AccessDenied ? <span class="s">"denied"</span> : e instanceof NotFound ? <span class="s">"not_found"</span> : <span class="s">"error"</span>;
+<span class="c">  87</span>        <span class="k">if</span> (!(e instanceof Error &amp;&amp; e.message.startsWith(<span class="s">"Límite"</span>))) {
+<span class="c">  88</span>          <span class="k">await</span> logMcpRequest({ ...base, status, duration_ms: performance.now() - started, error: (e as Error).message });
+<span class="c">  89</span>        }
+<span class="c">  90</span>        <span class="k">throw</span> Object.assign(e as Error, { mcp_request_id: id });
+<span class="c">  91</span>      }
+<span class="c">  92</span>    }
+<span class="c">  93</span>  
+<span class="c">  94</span>    <span class="k">const</span> asTool = <span class="k">async</span> (operation: string, resources: string[], scope: Scope, params: Record&lt;string, unknown&gt;, fn: () =&gt; unknown) =&gt; {
+<span class="c">  95</span>      <span class="k">try</span> {
+<span class="c">  96</span>        <span class="k">const</span> { id, out } = <span class="k">await</span> guarded(operation, resources, scope, params, fn);
+<span class="c">  97</span>        <span class="k">return</span> { content: [{ <span class="k">type</span>: <span class="s">"text"</span> as <span class="k">const</span>, text: JSON.stringify(out, null, 2) }], _meta: { mcp_request_id: id } };
+<span class="c">  98</span>      } <span class="k">catch</span> (e) {
+<span class="c">  99</span>        <span class="k">return</span> { isError: true, content: [{ <span class="k">type</span>: <span class="s">"text"</span> as <span class="k">const</span>, text: <span class="s">`Error: ${(e as Error).message}`</span> }], _meta: { mcp_request_id: (e as { mcp_request_id?: string }).mcp_request_id } };
+<span class="c"> 100</span>      }
+<span class="c"> 101</span>    };
+<span class="c"> 102</span>  
+<span class="c"> 103</span>    <span class="k">const</span> asResource = <span class="k">async</span> (uri: URL, operation: string, scope: Scope, params: Record&lt;string, unknown&gt;, fn: () =&gt; unknown) =&gt; {
+<span class="c"> 104</span>      <span class="k">const</span> { id, out } = <span class="k">await</span> guarded(operation, [operation], scope, params, fn);</pre></div></body></html>

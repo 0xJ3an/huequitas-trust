@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/profile.ts — anomalía conductual e IRU</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/profile.ts — anomalía conductual e IRU</span></div><pre><span class="c"> 135</span>  <span class="c">  // ---- Anomalía conductual (AC) ----</span>
+<span class="c"> 136</span>    <span class="k">const</span> factors: AnomalyFactor[] = [];
+<span class="c"> 137</span>    <span class="k">const</span> add = (factor: string, points: number, detail: string) =&gt; { <span class="k">if</span> (points &gt; 0) factors.push({ factor, points: round(points, 1), detail }); };
+<span class="c"> 138</span>    add(<span class="s">"Dispositivo compartido"</span>, Math.min(25, summary.shared_device_accounts * 12.5), <span class="s">`${summary.shared_device_accounts} otra(s) cuenta(s) usan el mismo dispositivo seudonimizado`</span>);
+<span class="c"> 139</span>    add(<span class="s">"Red compartida"</span>, Math.min(10, summary.shared_network_accounts * 2.5), <span class="s">`${summary.shared_network_accounts} cuenta(s) en el mismo prefijo de red`</span>);
+<span class="c"> 140</span>    add(<span class="s">"Automatización"</span>, summary.automation_flags ? 20 : 0, <span class="s">`${summary.automation_flags} evento(s) con indicador de navegador automatizado`</span>);
+<span class="c"> 141</span>    add(<span class="s">"Ráfagas de actividad"</span>, burstiness &gt; 0.4 ? 15 * burstiness : 0, <span class="s">`burstiness B = ${burstiness}`</span>);
+<span class="c"> 142</span>    add(<span class="s">"Navegación guionizada"</span>, events.length &gt;= 8 &amp;&amp; navigation_entropy &lt; 0.45 ? 15 * (1 - navigation_entropy) : 0, <span class="s">`entropía normalizada = ${navigation_entropy}`</span>);
+<span class="c"> 143</span>    add(<span class="s">"Actividad nocturna"</span>, summary.nocturnal_ratio &gt; 0.4 ? 10 : 0, <span class="s">`${Math.round(summary.nocturnal_ratio * 100)} % de eventos entre 00:00 y 06:00`</span>);
+<span class="c"> 144</span>    add(<span class="s">"Accesos fallidos"</span>, summary.failed_logins &gt;= 3 ? 10 : 0, <span class="s">`${summary.failed_logins} inicios de sesión fallidos`</span>);
+<span class="c"> 145</span>    <span class="k">const</span> noPrior = reviews.filter((r) =&gt; {
+<span class="c"> 146</span>      <span class="k">const</span> ev = events.find((e) =&gt; e.<span class="k">type</span> === <span class="s">"review.create"</span> &amp;&amp; e.review_id === r.review_id);
+<span class="c"> 147</span>      <span class="k">if</span> (!ev) <span class="k">return</span> false;
+<span class="c"> 148</span>      <span class="k">return</span> !events.some((e) =&gt; e.<span class="k">type</span> === <span class="s">"business.view"</span> &amp;&amp; e.session_id === ev.session_id &amp;&amp; e.ts &lt;= ev.ts);
+<span class="c"> 149</span>    }).length;
+<span class="c"> 150</span>    add(<span class="s">"Reseñas sin visita previa"</span>, reviews.length ? 15 * (noPrior / reviews.length) : 0, <span class="s">`${noPrior}/${reviews.length} reseñas sin ver el perfil del negocio en la sesión`</span>);
+<span class="c"> 151</span>    add(<span class="s">"Eliminación posterior"</span>, summary.deleted_reviews ? Math.min(10, summary.deleted_reviews * 5) : 0, <span class="s">`${summary.deleted_reviews} reseña(s) eliminada(s)`</span>);
+<span class="c"> 152</span>    <span class="k">const</span> anomaly = round(Math.min(100, factors.reduce((a, f) =&gt; a + f.points, 0)), 1);
+<span class="c"> 153</span>  
+<span class="c"> 154</span>    <span class="k">const</span> iprs = analyses.map((a) =&gt; a.ipr);
+<span class="c"> 155</span>    <span class="k">const</span> max_ipr = iprs.length ? Math.max(...iprs) : 0;
+<span class="c"> 156</span>    <span class="k">const</span> mean_ipr = iprs.length ? iprs.reduce((a, b) =&gt; a + b, 0) / iprs.length : 0;
+<span class="c"> 157</span>    <span class="k">const</span> iru = round(IRU_WEIGHTS.max_ipr * max_ipr + IRU_WEIGHTS.mean_ipr * mean_ipr + IRU_WEIGHTS.anomaly * anomaly, 1);
+<span class="c"> 158</span>    <span class="k">const</span> evidence = <span class="k">await</span> userEvidence(analyses, anomaly);
+<span class="c"> 159</span>  
+<span class="c"> 160</span>    <span class="k">const</span> profile: Omit&lt;UserProfile, <span class="s">"profile_hash"</span>&gt; = {
+<span class="c"> 161</span>      profile_version: PROFILE_VERSION,
+<span class="c"> 162</span>      user_hash: userHash, alias: u.alias, registered_at: u.registered_at,
+<span class="c"> 163</span>      first_seen: events[0]?.ts ?? null, last_seen: events.at(-1)?.ts ?? null,
+<span class="c"> 164</span>      totals: { events: events.length, sessions: sessions.length, reviews: reviews.length, deleted: summary.deleted_reviews, edited: summary.edited_reviews },
+<span class="c"> 165</span>      hourly, weekday, transitions, top_sequences, navigation_entropy, burstiness, median_gap_s, sessions,
+<span class="c"> 166</span>      devices: summary.devices, networks: summary.networks,
+<span class="c"> 167</span>      shared_device_accounts: summary.shared_device_accounts, shared_network_accounts: summary.shared_network_accounts,
+<span class="c"> 168</span>      reviews,
+<span class="c"> 169</span>      anomaly: { score: anomaly, factors: factors.sort((a, b) =&gt; b.points - a.points) },</pre></div></body></html>

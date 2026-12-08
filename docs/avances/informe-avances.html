@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe de avances del prototipo — Huequitas Trust</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 15mm 14mm; }
+  :root { --ink:#0f1720; --ink2:#46525f; --ink3:#7a8794; --line:#d9dee4; --soft:#f3f5f8; --accent:#1f5fbf; --ok:#128a43; --warn:#b7791f; --mk:#f59e0b; --forense:#7c3aed; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:var(--ink); font-size:9.6pt; line-height:1.42; }
+  h1,h2,h3 { margin:0; letter-spacing:-0.01em; }
+  .mono { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size:8.6pt; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .eyebrow { font-size:7.6pt; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  .muted { color:var(--ink2); }
+  .small { font-size:8.3pt; }
+  p { margin:0 0 1.8mm; }
+
+  /* Portada */
+  .cover { height: 266mm; display:flex; flex-direction:column; }
+  .cover .top { border-bottom:2px solid var(--ink); padding-bottom:6mm; }
+  .cover .uni { font-size:11pt; font-weight:600; }
+  .cover .fac { color:var(--ink2); font-size:10pt; }
+  .cover .mid { flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .cover h1 { font-size:25pt; line-height:1.13; margin:4mm 0 5mm; }
+  .cover .tema { font-size:10.5pt; color:var(--ink2); max-width:150mm; }
+  .cover .chips { margin-top:8mm; display:flex; flex-wrap:wrap; gap:2mm; }
+  .cover .chips span { padding:1.6mm 3mm; border:1px solid var(--line); background:var(--soft); font-size:8.8pt; }
+  .cover .bottom { border-top:1px solid var(--line); padding-top:5mm; display:grid; grid-template-columns:1fr 1fr; gap:4mm; font-size:9.5pt; }
+
+  table { width:100%; border-collapse:collapse; margin:2.5mm 0; font-size:8.7pt; }
+  th { text-align:left; font-size:7.4pt; letter-spacing:.06em; text-transform:uppercase; color:var(--ink3); border-bottom:1.5px solid var(--ink); padding:1.3mm 1.8mm; }
+  td { border-bottom:1px solid var(--line); padding:1.25mm 1.8mm; vertical-align:top; }
+  td.num { text-align:right; font-family:Consolas, monospace; }
+
+  .bar { height:2.2mm; background:#e6e9ee; position:relative; min-width:26mm; }
+  .bar > span { position:absolute; inset:0 auto 0 0; background:var(--accent); }
+  .pill { display:inline-block; font-size:7.2pt; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:.4mm 1.8mm; border:1px solid; white-space:nowrap; }
+  .pill.ok { color:var(--ok); border-color:#9fd3b2; background:#eef8f2; }
+  .pill.prog { color:var(--warn); border-color:#e8cf9f; background:#fdf6e9; }
+  .pill.plan { color:var(--ink2); border-color:var(--line); background:var(--soft); }
+
+  h2.sec { font-size:15pt; margin:1mm 0 2.5mm; }
+  .note { border-left:3px solid var(--accent); background:var(--soft); padding:2.5mm 3.5mm; margin:2.5mm 0; font-size:8.8pt; }
+  .warnnote { border-left-color: var(--warn); }
+
+  /* Avance */
+  .av-head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1.5px solid var(--ink); padding-bottom:1.6mm; margin-bottom:2.5mm; }
+  .av-head h2 { font-size:14pt; }
+  .av-num { font-family:Consolas, monospace; font-size:21pt; font-weight:700; color:var(--accent); line-height:1; }
+  .ann { position:relative; border:1px solid #c8ced6; line-height:0; }
+  .ann img { width:100%; display:block; }
+  .ann .mk { position:absolute; transform:translate(-50%,-50%); width:6.2mm; height:6.2mm; border-radius:50%; background:var(--mk); color:#111; border:1.6px solid #fff;
+             box-shadow:0 0 0 1.2px #111, 0 1.5mm 3mm rgba(0,0,0,.45); font:700 9pt/5.6mm "Segoe UI", Arial; text-align:center; }
+  .ann svg.ov { position:absolute; inset:0; width:100%; height:100%; }
+  .caption { font-size:8pt; color:var(--ink2); margin:1.3mm 0 2.2mm; }
+  .caption b { color:var(--ink); }
+  .forensic { border:1px solid #d9ccf5; background:#faf7ff; padding:2.2mm 3mm 1.2mm; margin-bottom:2.4mm; }
+  .forensic h3 { font-size:7.6pt; letter-spacing:.1em; text-transform:uppercase; color:var(--forense); margin-bottom:1.4mm; }
+  .forensic ol { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:1.1mm 4mm; }
+  .forensic li { display:grid; grid-template-columns:5.2mm 1fr; gap:1.6mm; font-size:8.2pt; line-height:1.33; }
+  .forensic li .n { width:4.8mm; height:4.8mm; border-radius:50%; background:var(--mk); color:#111; font:700 7.6pt/4.8mm "Segoe UI", Arial; text-align:center; border:1px solid #111; }
+  .forensic li b { color:var(--ink); }
+  .cols { display:grid; grid-template-columns: 1.08fr 1fr; gap:4.5mm; }
+  .box h3 { font-size:7.4pt; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3); margin-bottom:1.2mm; }
+  .box p { font-size:8.8pt; }
+  .kv { width:100%; border-collapse:collapse; margin:0; font-size:8.4pt; }
+  .kv td { padding:.9mm 1.4mm; border-bottom:1px solid var(--line); }
+  .kv td:first-child { color:var(--ink2); }
+  .kv td:last-child { text-align:right; font-family:Consolas, monospace; font-weight:600; white-space:nowrap; }
+  .status { display:flex; align-items:center; gap:3mm; margin-top:2mm; padding-top:1.8mm; border-top:1px solid var(--line); font-size:8.4pt; }
+  .status .bar { flex:0 0 36mm; }
+
+  /* Flujo forense */
+  .pipe { display:grid; grid-template-columns: repeat(4, 1fr); gap:2.4mm; margin:2.5mm 0 3mm; counter-reset: st; }
+  .st { border:1px solid var(--line); border-top:3px solid var(--accent); padding:2.2mm 2.5mm; background:#fff; position:relative; }
+  .st.f { border-top-color: var(--forense); }
+  .st.h { border-top-color: var(--ok); }
+  .st .k { font-family:Consolas, monospace; font-size:7.6pt; color:var(--ink3); }
+  .st .t { font-weight:700; font-size:9pt; margin:.6mm 0 .8mm; }
+  .st .d { font-size:7.9pt; color:var(--ink2); line-height:1.32; }
+  .st .e { font-family:Consolas, monospace; font-size:7.2pt; color:var(--forense); margin-top:1mm; }
+  .legendrow { display:flex; gap:5mm; font-size:7.8pt; color:var(--ink2); margin-bottom:1mm; }
+  .legendrow span::before { content:""; display:inline-block; width:3mm; height:1.2mm; margin-right:1.2mm; vertical-align:middle; background:var(--c); }
+
+  /* Railway */
+  .arch { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:2.5mm; margin:2.5mm 0; }
+  .node { border:1px solid var(--line); padding:2.6mm; background:#fff; }
+  .node .t { font-weight:700; font-size:9.2pt; }
+  .node .s { font-size:8pt; color:var(--ink2); }
+  .rail { border:1.5px dashed var(--accent); padding:2.8mm; margin-top:2mm; }
+  .rail .lbl { font-size:7.4pt; font-weight:700; letter-spacing:.1em; color:var(--accent); text-transform:uppercase; margin-bottom:1.6mm; }
+  .flow { font-family:Consolas, monospace; font-size:7.7pt; background:var(--soft); padding:2.6mm; white-space:pre-wrap; line-height:1.55; }
+  .check li { margin-bottom:.8mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="page cover">
+  <div class="top">
+    <div class="uni">Universidad de Las Américas</div>
+    <div class="fac">Facultad de Ingeniería y Ciencias Aplicadas · Ingeniería de Ciberseguridad</div>
+  </div>
+  <div class="mid">
+    <div class="eyebrow">Proyecto de titulación · Informe de avances del prototipo</div>
+    <h1>Huequitas Trust:<br>avances de implementación y evidencia forense del prototipo</h1>
+    <div class="tema">Implementación de una metodología de ciberseguridad asistida por inteligencia artificial para la detección de reseñas fraudulentas y la trazabilidad forense de interacciones de usuarios en plataformas web: caso de estudio en Huequitas.com.</div>
+    <div class="chips"><span>11 avances con captura anotada</span><span>Cómo se evidencia el análisis forense en cada captura</span><span>Avance interno con datos de prueba</span><span>Infraestructura Railway con red interna</span></div>
+  </div>
+  <div class="bottom">
+    <div><b>Autores</b><br>Jean Pool Barrezueta Loayza<br>Peter Alejandro Cañizares Cedeño</div>
+    <div><b>Fecha del informe</b><br>10 de noviembre de 2026 · Quito, Ecuador<br><span class="muted small">Datos del entorno controlado (semilla 42) y sesiones de la plataforma instrumentada</span></div>
+  </div>
+</section>
+
+<!-- ============ RESUMEN ============ -->
+<section class="page">
+  <div class="eyebrow">Resumen ejecutivo</div>
+  <h2 class="sec">Estado general del prototipo</h2>
+  <p>El prototipo implementa el flujo completo de la metodología: <b>captura</b> de interacciones con un rastreador, registro <b>seudonimizado y encadenado</b>, acceso de la IA a los datos <b>solo a través de un servidor MCP</b> con reglas y auditoría, priorización con un <b>modelo logístico interpretable (IPR)</b>, <b>reconstrucción y replicación forense</b> del comportamiento y <b>revisión humana</b> documentada. Cada captura de este informe lleva marcadores numerados (<span style="display:inline-block;width:4mm;height:4mm;border-radius:50%;background:#f59e0b;border:1px solid #111;vertical-align:-0.6mm"></span>) que señalan <b>dónde y cómo se evidencia el análisis forense</b>.</p>
+  <table>
+    <thead><tr><th>#</th><th>Avance</th><th>Sección de la tesis</th><th>Estado</th><th style="width:32mm">Avance interno</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Centro de operaciones forense</td><td>6.1 · arquitectura</td><td><span class="pill ok">Implementado</span></td><td><div class="bar"><span style="width:100%"></span></div><span class="small">100 %</span></td></tr>
+      <tr><td>2</td><td>Captura con rastreador y seudonimización</td><td>6.2.2 · Fase 2</td><td><span class="pill ok">Implementado</span></td><td><div class="bar"><span style="width:90%"></span></div><span class="small">90 %</span></td></tr>
+      <tr><td>3</td><td>Registro de eventos encadenado (SHA‑256)</td><td>6.2.2 / 6.2.6</td><td><span class="pill ok">Implementado</span></td><td><div class="bar"><span style="width:100%"></span></div><span class="small">100 %</span></td></tr>
+      <tr><td>4</td><td>Servidor MCP: control de acceso y auditoría</td><td>6.2.3 · Fase 3</td><td><span class="pill prog">Despliegue pendiente</span></td><td><div class="bar"><span style="width:85%"></span></div><span class="small">85 %</span></td></tr>
+      <tr><td>5</td><td>Expediente del caso: IA + IPR explicable</td><td>6.2.4 / 6.2.6</td><td><span class="pill prog">IA real pendiente</span></td><td><div class="bar"><span style="width:85%"></span></div><span class="small">85 %</span></td></tr>
+      <tr><td>6</td><td>Modelo logístico: entrenamiento y validación</td><td>6.2.5 / 6.3</td><td><span class="pill prog">Calibración pendiente</span></td><td><div class="bar"><span style="width:80%"></span></div><span class="small">80 %</span></td></tr>
+      <tr><td>7</td><td>Replay forense de la sesión</td><td>6.2.6 · forense</td><td><span class="pill ok">Implementado</span></td><td><div class="bar"><span style="width:100%"></span></div><span class="small">100 %</span></td></tr>
+      <tr><td>8</td><td>Replicación del patrón de comportamiento</td><td>6.2.4 · relacional</td><td><span class="pill ok">Implementado</span></td><td><div class="bar"><span style="width:90%"></span></div><span class="small">90 %</span></td></tr>
+      <tr><td>9</td><td>Grafo de vínculos entre entidades</td><td>2.1.3 / 6.2.4</td><td><span class="pill ok">Implementado</span></td><td><div class="bar"><span style="width:100%"></span></div><span class="small">100 %</span></td></tr>
+      <tr><td>10</td><td>Agente de IA vía MCP → revisión manual</td><td>6.2.7 · Fase 7</td><td><span class="pill prog">IA real pendiente</span></td><td><div class="bar"><span style="width:85%"></span></div><span class="small">85 %</span></td></tr>
+      <tr><td>11</td><td>Infraestructura Railway con red interna</td><td>6.2.3 / despliegue</td><td><span class="pill prog">Aprovisionada</span></td><td><div class="bar"><span style="width:40%"></span></div><span class="small">40 %</span></td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">“Avance interno” es una estimación del equipo sobre el alcance de cada componente; 100 % significa implementado y verificado en el entorno controlado.</p>
+  <h3 style="font-size:10.5pt;margin-top:2.5mm">Correspondencia con el cronograma (Tabla 4)</h3>
+  <table>
+    <thead><tr><th>Actividad</th><th>Semanas</th><th>Entregable</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>Revisión del problema, literatura y marco normativo</td><td>1–2</td><td>Matriz de requerimientos</td><td><span class="pill ok">Completado</span></td></tr>
+      <tr><td>Levantamiento de eventos y variables</td><td>3–5</td><td>Catálogo <span class="mono">evt-v1</span>, variables x₁…x₉</td><td><span class="pill ok">Completado</span></td></tr>
+      <tr><td>Diseño de arquitectura y controles</td><td>6–8</td><td>Arquitectura MCP y controles (Tabla 16)</td><td><span class="pill ok">Completado</span></td></tr>
+      <tr><td>Preparación de datos y reglas de prueba</td><td>9–11</td><td>12 escenarios controlados (Tabla 20)</td><td><span class="pill ok">Completado</span></td></tr>
+      <tr><td>Integración del prototipo controlado</td><td>12–14</td><td>Flujo funcional MCP–IA</td><td><span class="pill ok">Completado</span></td></tr>
+      <tr><td>Ejecución de escenarios y validación forense</td><td>15–17</td><td>Evidencias, métricas, despliegue en Railway</td><td><span class="pill prog">En curso</span></td></tr>
+      <tr><td>Documentación, revisión APA y cierre</td><td>18–20</td><td>Documento final y anexos</td><td><span class="pill plan">Pendiente</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ CÓMO FUNCIONA EL ANÁLISIS FORENSE ============ -->
+<section class="page">
+  <div class="eyebrow">Metodología en funcionamiento</div>
+  <h2 class="sec">Cómo funciona el análisis forense de punta a punta</h2>
+  <p>Toda conclusión del sistema se puede rastrear hasta eventos concretos de la cadena. La IA participa como analista potente, pero <b>solo ve datos a través del servidor MCP</b>, sus resultados se <b>validan con reglas</b> y la decisión final es <b>humana</b>. Abajo, cada etapa con su evidencia (en morado).</p>
+  <div class="legendrow"><span style="--c:var(--accent)">Captura y análisis</span><span style="--c:var(--forense)">Evidencia y reconstrucción forense</span><span style="--c:var(--ok)">Control humano</span></div>
+  <div class="pipe">
+    <div class="st"><div class="k">01 · Captura</div><div class="t">Rastreador</div><div class="d">Registra acciones dentro de la plataforma y la composición de la reseña (tiempo, pulsaciones, pegado).</div><div class="e">evento evt-v1 + marca temporal</div></div>
+    <div class="st"><div class="k">02 · Normalización</div><div class="t">Validación y seudónimos</div><div class="d">Esquema estricto, HMAC‑SHA256 sobre identificadores, IP reducida a /24 e identidad real cifrada aparte.</div><div class="e">usr_ · ses_ · dev_ · net_</div></div>
+    <div class="st f"><div class="k">03 · Preservación</div><div class="t">Cadena SHA‑256</div><div class="d">Registro append‑only: cada evento guarda el hash del anterior y la base bloquea UPDATE y DELETE.</div><div class="e">prev_hash → hash</div></div>
+    <div class="st"><div class="k">04 · Acceso controlado</div><div class="t">Servidor MCP</div><div class="d">Única vía de la IA hacia los datos: tokens por componente, alcances, límite de tasa y auditoría de cada consulta.</div><div class="e">mcp_request_id · output_hash</div></div>
+    <div class="st"><div class="k">05 · Análisis</div><div class="t">IA + modelo logístico</div><div class="d">Señales x₁…x₉ (texto, conducta, relaciones) → zᵢ → pᵢ → IPR, con aporte por variable y tope por evidencia (Tabla 22).</div><div class="e">lr-v1 · prep-v1 · thr-v1</div></div>
+    <div class="st f"><div class="k">06 · Evidencia del caso</div><div class="t">Paquete forense</div><div class="d">Eventos que sustentan la alerta, versiones preservadas de la reseña y raíz de Merkle que se puede recalcular.</div><div class="e">evidence_root (Merkle)</div></div>
+    <div class="st f"><div class="k">07 · Reconstrucción</div><div class="t">Replay de la sesión</div><div class="d">Reproduce paso a paso lo que hizo el usuario, con tiempos reales y anomalías por paso.</div><div class="e">replay_hash</div></div>
+    <div class="st f"><div class="k">08 · Replicación</div><div class="t">Huella y réplicas</div><div class="d">Compara la huella conductual con otras cuentas y el grafo de infraestructura compartida.</div><div class="e">signature_hash · grafo</div></div>
+    <div class="st"><div class="k">09 · Investigación IA</div><div class="t">Agente vía MCP</div><div class="d">Investiga con las herramientas MCP y formula una hipótesis que cita los eventos por seq.</div><div class="e">dictamen inv_ · traza MCP</div></div>
+    <div class="st f"><div class="k">10 · Validación</div><div class="t">Reglas R1–R10</div><div class="d">El servidor rechaza evidencia falsa, conclusiones sancionatorias o prioridades desproporcionadas.</div><div class="e">violaciones → corrección</div></div>
+    <div class="st h"><div class="k">11 · Decisión</div><div class="t">Revisión humana</div><div class="d">El analista respalda o rechaza el dictamen y decide el caso, con justificación encadenada.</div><div class="e">hash de la decisión</div></div>
+    <div class="st h"><div class="k">12 · Custodia</div><div class="t">Informe sellado</div><div class="d">Quién vio qué, cuándo y para qué; informes con marca temporal y hash SHA‑256 del contenido.</div><div class="e">custodia encadenada · PDF</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Principio forense</th><th>Cómo lo garantiza el prototipo</th><th>Dónde se ve</th></tr></thead>
+    <tbody>
+      <tr><td><b>Integridad</b></td><td>Cadena SHA‑256 de eventos, raíz de Merkle por caso y hash del contenido de cada informe.</td><td>Avances 3, 5, 7</td></tr>
+      <tr><td><b>Atribución sin exponer identidad</b></td><td>Seudónimos HMAC deterministas que vinculan sesión, dispositivo y red; identidad real cifrada en una bóveda separada.</td><td>Avances 2, 9</td></tr>
+      <tr><td><b>Reproducibilidad</b></td><td><span class="mono">replay_hash</span>, <span class="mono">signature_hash</span>, <span class="mono">profile_hash</span>, versiones del modelo y semilla de entrenamiento.</td><td>Avances 6, 7, 8</td></tr>
+      <tr><td><b>Cadena de custodia</b></td><td>Registro encadenado de accesos, replays, dictámenes y decisiones, con actor y finalidad.</td><td>Avances 4, 10</td></tr>
+      <tr><td><b>Trazabilidad de la IA</b></td><td>Cada consulta MCP con <span class="mono">mcp_request_id</span> y hash de la respuesta; dictámenes con traza y citas por seq.</td><td>Avances 4, 10</td></tr>
+      <tr><td><b>Proporcionalidad y control humano</b></td><td>El IPR prioriza y no sanciona; las reglas R4/R5 y la revisión manual son obligatorias (NIST AI RMF).</td><td>Avances 5, 10</td></tr>
+      <tr><td><b>Minimización (LOPDP)</b></td><td>Solo eventos de la plataforma, PII redactada antes de la IA y la base de datos solo en la red privada.</td><td>Avances 2, 11</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Correspondencia con NIST SP 800‑61 r3: <b>Detectar</b> (01–05), <b>Analizar</b> (06–10), <b>Responder</b> (11) y <b>Recuperar y lecciones aprendidas</b> (12, retroalimentación controlada y reentrenamiento versionado).</p>
+</section>
+
+<!-- ============ AVANCE 1 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">6.1 · Diseño de la solución</div><h2>Centro de operaciones forense</h2></div><div class="av-num">01</div></div>
+  <div class="ann" data-mk='[[16.4,22.4],[47.2,4.1],[16.4,32.5],[51,32.5],[78.7,32.5],[71.8,75.9]]'><img src="../capturas/02-centro-operaciones.png"></div>
+  <div class="caption"><b>Figura 1.</b> Consola de monitorización con el ciclo completo de la metodología y las cifras del entorno de prueba.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Ciclo medido, no estimado:</b> cada etapa cuenta registros reales, desde 1.374 eventos capturados hasta las revisiones humanas.</span></li>
+    <li><span class="n">2</span><span><b>Integridad en vivo:</b> la barra de estado recalcula la cadena SHA‑256 en cada carga (1.374 eslabones íntegros).</span></li>
+    <li><span class="n">3</span><span><b>Casos identificables:</b> cada alerta es un <span class="mono">CASE‑…</span> vinculado a su reseña, al usuario seudonimizado y a su evidencia.</span></li>
+    <li><span class="n">4</span><span><b>Vista relacional:</b> las cuentas que comparten dispositivo, red o texto aparecen conectadas.</span></li>
+    <li><span class="n">5</span><span><b>Riesgo por usuario (IRU):</b> se calcula con el perfil reproducible de cada cuenta (hash de perfil).</span></li>
+    <li><span class="n">6</span><span><b>La IA no decide:</b> sus dictámenes, ya validados por el MCP, quedan pendientes de revisión humana.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>Pantalla principal del panel (Next.js 16 + Tailwind CSS). La franja superior sigue el ciclo de la metodología con cifras en tiempo real. La barra de estado vigila el servidor MCP, la cadena de eventos, el modelo activo y los dictámenes pendientes.</p>
+      <p>Integra alertas por IPR, red de vínculos, IRU y cola de dictámenes. Tiene tema oscuro y claro, diseño adaptado a móvil y acceso registrado en la cadena de custodia.</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Eventos capturados · sesiones</td><td>1.374 · 248</td></tr>
+      <tr><td>Consultas MCP auditadas</td><td>1.569</td></tr>
+      <tr><td>Reseñas analizadas</td><td>132 / 132</td></tr>
+      <tr><td>Alertas abiertas (crít. · alta)</td><td>41 (14 · 19)</td></tr>
+      <tr><td>Dictámenes IA (pendientes)</td><td>16 (15)</td></tr>
+      <tr><td>Revisiones humanas</td><td>2</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill ok">Implementado</span><div class="bar"><span style="width:100%"></span></div><span>100 % · verificado en el entorno controlado (escritorio y móvil a 390 px).</span></div>
+</section>
+
+<!-- ============ AVANCE 2 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">6.2.2 · Fase 2 · Instrumentación y captura</div><h2>Captura con rastreador y seudonimización</h2></div><div class="av-num">02</div></div>
+  <div class="ann" data-mk='[[31,1.6],[75.2,6.1],[29.5,32.2],[84,37.5],[18.2,50.1],[28.5,26.6]]'><img src="../capturas/31-plataforma-instrumentada-resena-rastreada.png"></div>
+  <div class="caption"><b>Figura 2.</b> Plataforma Huequitas instrumentada: la redacción de la reseña se mide con el rastreador <span class="mono">tracker.js</span>.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Transparencia:</b> el aviso informa que la captura ocurre en un entorno controlado, solo dentro de la plataforma.</span></li>
+    <li><span class="n">2</span><span><b>Identidad protegida:</b> el usuario no se guarda en claro; se convierte en <span class="mono">usr_…</span> (HMAC) y se cifra en la bóveda.</span></li>
+    <li><span class="n">3</span><span><b>Calificación:</b> queda en el evento <span class="mono">review.create</span> y en la versión preservada v1 de la reseña.</span></li>
+    <li><span class="n">4</span><span><b>Composición medida:</b> tiempo de redacción, pulsaciones y pegado. En la prueba: 119 caracteres en 182 ms y 0 pulsaciones.</span></li>
+    <li><span class="n">5</span><span><b>Publicar genera evidencia:</b> hash SHA‑256 del texto, sesión, dispositivo y red /24 seudonimizados.</span></li>
+    <li><span class="n">6</span><span><b>Interacción previa:</b> <span class="mono">business.view</span> registra si el usuario realmente visitó el negocio (clave para el replay).</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>El rastreador registra solo los eventos del catálogo <span class="mono">evt‑v1</span> (Tabla 21) y envía lotes validados a <span class="mono">/api/collect</span>, que aplica control de origen, tamaño y tasa. En el servidor, cada evento se normaliza, se seudonimiza y se encadena antes de cualquier análisis.</p>
+      <p>Así se cumplen la minimización y la finalidad que exige la LOPDP: el análisis trabaja con seudónimos y la identidad real solo existe cifrada.</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Eventos de escenarios (Tabla 20)</td><td>1.243</td></tr>
+      <tr><td>Eventos con calidad marcada</td><td>0</td></tr>
+      <tr><td>Reseña de prueba: longitud</td><td>119 car.</td></tr>
+      <tr><td>Tiempo de redacción · pulsaciones</td><td>182 ms · 0</td></tr>
+      <tr><td>Resultado del análisis</td><td>CASE-4E97EF135E</td></tr>
+      <tr><td>IPR · nivel</td><td>91,8 · alta</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill ok">Implementado</span><div class="bar"><span style="width:90%"></span></div><span>90 % · pendiente instalar el rastreador en la plataforma real de Huequitas.com.</span></div>
+</section>
+
+<!-- ============ AVANCE 3 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">6.2.2 / 6.2.6 · Preservación de evidencia</div><h2>Registro de eventos encadenado con SHA‑256</h2></div><div class="av-num">03</div></div>
+  <div class="ann" data-mk='[[16.4,18.5],[44.2,18.5],[21.8,51.1],[80.3,51.1],[86.8,51.1],[19.7,27.1]]'><img src="../capturas/21-eventos-en-vivo-cadena-hash.png"></div>
+  <div class="caption"><b>Figura 3.</b> Eventos en vivo con su marca temporal y el encadenamiento <span class="mono">prev_hash → hash</span>, verificación de la cadena y matriz de eventos forenses.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Verificación total:</b> se recalculan los 1.374 eventos; la cabeza <span class="mono">9a48802790…</span> resume todo el registro.</span></li>
+    <li><span class="n">2</span><span><b>Matriz de eventos (Tabla 21):</b> cada tipo de evento tiene una finalidad analítica y un valor forense definidos.</span></li>
+    <li><span class="n">3</span><span><b>Marca temporal:</b> en UTC normalizado y mostrada en hora de Ecuador, permite reconstruir el orden exacto.</span></li>
+    <li><span class="n">4</span><span><b>Fuente:</b> separa la evidencia del usuario (rastreador) de las acciones del sistema (alertas, dictámenes, revisiones).</span></li>
+    <li><span class="n">5</span><span><b>Encadenamiento:</b> alterar un evento rompe todos los siguientes; la prueba de alteración en el seq 3 fue detectada.</span></li>
+    <li><span class="n">6</span><span><b>Verificación bajo demanda:</b> cada verificación queda registrada en la cadena de custodia.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>El registro es <i>append‑only</i>: los triggers de la base de datos impiden <span class="mono">UPDATE</span> y <span class="mono">DELETE</span>, y cada evento incluye el hash del anterior. Si un atacante desactiva los triggers y modifica un registro, la verificación indica el primer eslabón roto.</p>
+      <p>El monitor se actualiza cada 2,5 s. Los eventos de sistema (alerta de IA, dictamen vía MCP, revisión humana, preservación) se integran en la misma cadena.</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Eventos verificados</td><td>1.374</td></tr>
+      <tr><td>Estado de la cadena</td><td>Íntegra</td></tr>
+      <tr><td>Cabeza de la cadena</td><td>9a48802790…</td></tr>
+      <tr><td>Alteración simulada (seq 3)</td><td>Detectada</td></tr>
+      <tr><td>UPDATE / DELETE</td><td>Bloqueados</td></tr>
+      <tr><td>Tipos de evento · custodia</td><td>15 · 56 reg.</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill ok">Implementado</span><div class="bar"><span style="width:100%"></span></div><span>100 % · cubierto por pruebas unitarias de integridad y append‑only.</span></div>
+</section>
+
+<!-- ============ AVANCE 4 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">6.2.3 · Fase 3 · Servidor MCP</div><h2>Servidor MCP: control de acceso y auditoría</h2></div><div class="av-num">04</div></div>
+  <div class="ann" data-mk='[[37.2,20.4],[57.9,20.4],[16.4,28.9],[59,53.8],[16.4,86.9],[89.4,86.9]]'><img src="../capturas/22-auditoria-mcp.png"></div>
+  <div class="caption"><b>Figura 4.</b> Auditoría de consultas del servidor MCP (Tabla 17) por componente técnico y por recurso.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Intentos de acceso:</b> 5 solicitudes sin token o sin alcance fueron denegadas y quedaron registradas como evidencia.</span></li>
+    <li><span class="n">2</span><span><b>Control anti‑abuso:</b> 243 consultas limitadas por tasa, también auditadas.</span></li>
+    <li><span class="n">3</span><span><b>Atribución técnica:</b> cada consulta identifica qué componente la hizo (servicio analítico, agente, panel).</span></li>
+    <li><span class="n">4</span><span><b>Única operación con efectos:</b> proponer dictámenes a la cola de revisión, también auditada.</span></li>
+    <li><span class="n">5</span><span><b>Identificador único:</b> el <span class="mono">mcp_request_id</span> vincula la consulta con el caso y con el análisis (Tabla 17).</span></li>
+    <li><span class="n">6</span><span><b>Qué vio la IA:</b> el <span class="mono">output_hash</span> prueba exactamente qué datos se le entregaron.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>El servidor MCP es la <b>única puerta</b> de la IA hacia los datos. Expone los recursos de la Tabla 15 y herramientas forenses. Cada componente usa su propio token con alcances distintos (<span class="mono">read:basic</span>, <span class="mono">read:profile</span>, <span class="mono">read:forensic</span>, <span class="mono">write:review_queue</span>).</p>
+      <p>Valida las entradas con esquemas estrictos (bloquea inyección SQL y traversal), aplica límite de tasa y registra cada consulta, sea permitida, denegada o limitada.</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Consultas permitidas</td><td>1.569</td></tr>
+      <tr><td>Denegadas · limitadas · errores</td><td>5 · 243 · 0</td></tr>
+      <tr><td>Servicio analítico</td><td>1.570</td></tr>
+      <tr><td>Agente investigador</td><td>243</td></tr>
+      <tr><td>Herramientas (con efectos)</td><td>19 (1)</td></tr>
+      <tr><td>Pruebas de seguridad MCP</td><td>17 / 17</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill prog">Despliegue pendiente</span><div class="bar"><span style="width:85%"></span></div><span>85 % · falta desplegarlo en Railway como servicio independiente en la red privada (Avance 11).</span></div>
+</section>
+
+<!-- ============ AVANCE 5 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">6.2.4 / 6.2.6 · Señales, IPR y evidencia</div><h2>Expediente del caso: IA + IPR explicable</h2></div><div class="av-num">05</div></div>
+  <div class="ann" data-mk='[[72,20.5],[16.4,40],[68.8,13.5],[72,51.6],[72,83],[16.4,20.5]]'><img src="../capturas/04-expediente-caso-critico.png"></div>
+  <div class="caption"><b>Figura 5.</b> Expediente de un caso crítico de actividad coordinada: prioridad, explicación por variable, integridad de la evidencia e investigación asistida por IA.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Cálculo reproducible:</b> IPR 100,0 con pᵢ y versiones (<span class="mono">lr‑v1 / prep‑v1 / thr‑v1</span>); se puede recalcular igual.</span></li>
+    <li><span class="n">2</span><span><b>Explicación:</b> el aporte βⱼ·x̃ⱼ de cada variable muestra qué señales sostienen la prioridad.</span></li>
+    <li><span class="n">3</span><span><b>Reconstrucción a un clic:</b> acceso directo al replay de la sesión y al grafo de la cuenta.</span></li>
+    <li><span class="n">4</span><span><b>Investigación IA vía MCP:</b> el agente investiga con herramientas auditadas; sus dictámenes se listan aquí.</span></li>
+    <li><span class="n">5</span><span><b>Integridad del paquete:</b> la raíz de Merkle registrada coincide con la recalculada sobre los 18 eventos de evidencia.</span></li>
+    <li><span class="n">6</span><span><b>Versiones preservadas:</b> el texto original y su hash se conservan aunque el autor edite o elimine la reseña.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>El servicio analítico obtiene por MCP el contexto de la reseña, la actividad del usuario, la sesión, la ventana del negocio y la similitud. Calcula x₁…x₉; la IA aporta las señales textuales con PII redactada y defensa contra inyección de instrucciones.</p>
+      <p>El nivel se limita según las dimensiones correlacionadas (Tabla 22). Una alerta sin evidencia suficiente no puede pasar de prioridad media.</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Caso</td><td>CASE-A5BA25D502</td></tr>
+      <tr><td>IPR · nivel · pᵢ</td><td>100,0 · crítica · 0,9995</td></tr>
+      <tr><td>Dimensiones correlacionadas</td><td>3 / 3</td></tr>
+      <tr><td>Mayor aporte (x₆ sesión)</td><td>+3,117</td></tr>
+      <tr><td>Eventos de evidencia</td><td>18</td></tr>
+      <tr><td>Raíz de Merkle</td><td>Verificada</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill prog">IA real pendiente</span><div class="bar"><span style="width:85%"></span></div><span>85 % · señales de texto con NLP local; falta la prueba con la API de IA (Claude).</span></div>
+</section>
+
+<!-- ============ AVANCE 6 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">6.2.5 / 6.3 · Modelo logístico</div><h2>Modelo logístico: entrenamiento y validación</h2></div><div class="av-num">06</div></div>
+  <div class="ann" data-mk='[[16.4,30],[66.4,30],[66.4,58],[44.2,80.3],[82.9,18.5],[72,80.3]]'><img src="../capturas/23-modelo-logistico-metricas.png"></div>
+  <div class="caption"><b>Figura 6.</b> Modelo <span class="mono">lr‑v1</span>: coeficientes, matriz de confusión, umbrales, entrenamiento reproducible y métricas de prueba.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Coeficientes auditables:</b> signo y magnitud de cada βⱼ, sin una caja negra.</span></li>
+    <li><span class="n">2</span><span><b>Errores explícitos:</b> la matriz de confusión muestra el falso positivo y el falso negativo; no se ocultan.</span></li>
+    <li><span class="n">3</span><span><b>Umbrales versionados aparte</b> (<span class="mono">thr‑v1</span>): se pueden recalibrar sin alterar el modelo.</span></li>
+    <li><span class="n">4</span><span><b>Reproducibilidad:</b> semilla, partición y hash del dataset; la misma semilla produce los mismos β (prueba unitaria).</span></li>
+    <li><span class="n">5</span><span><b>Métricas en datos no vistos:</b> AUC 0,896 y Brier 0,082 en el conjunto de prueba.</span></li>
+    <li><span class="n">6</span><span><b>Origen de cada señal:</b> el proveedor (IA o NLP local) queda registrado en cada análisis.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>Regresión logística con descenso de gradiente y regularización L2. La partición se hace <b>por grupos</b>: las cuentas de una misma campaña no se reparten entre subconjuntos, para evitar fuga de información.</p>
+      <p>Las variables con mayor peso son x₂ (polaridad), x₆ (comportamiento de sesión) y x₉ (texto generado o de plantilla).</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba (IPR ≥ 60)</h3><table class="kv">
+      <tr><td>Partición entren./valid./test</td><td>85 / 24 / 22</td></tr>
+      <tr><td>VP · FN · FP · VN</td><td>5 · 1 · 1 · 15</td></tr>
+      <tr><td>Precisión · exhaustividad</td><td>0,833 · 0,833</td></tr>
+      <tr><td>F1 · AUC (test)</td><td>0,833 · 0,896</td></tr>
+      <tr><td>F1 · AUC (global, 131)</td><td>0,914 · 0,971</td></tr>
+      <tr><td>Semilla</td><td>20260</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill prog">Calibración pendiente</span><div class="bar"><span style="width:80%"></span></div><span>80 % · etiquetas sintéticas; falta recalibrar con un conjunto piloto revisado por personas (6.3).</span></div>
+</section>
+
+<!-- ============ AVANCE 7 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">Eje forense · reconstrucción del comportamiento</div><h2>Replay forense de la sesión</h2></div><div class="av-num">07</div></div>
+  <div class="ann" data-mk='[[70,15],[71.6,22.4],[16.4,35],[60.8,73.4],[17.3,92.1],[97,70.1]]'><img src="../capturas/12b-replay-texto-pegado.png"></div>
+  <div class="caption"><b>Figura 7.</b> Replay de la sesión: el texto aparece de golpe en el formulario (PEGADO), con anomalías, seq y hash en cada paso.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Reconstrucción verificable:</b> el <span class="mono">replay_hash</span> es el mismo para el mismo registro; un tercero puede repetirla.</span></li>
+    <li><span class="n">2</span><span><b>Composición:</b> “Pegado” con 0 pulsaciones a 19,1 car/s, incompatible con escritura humana.</span></li>
+    <li><span class="n">3</span><span><b>Dictamen del replay:</b> describe hechos (sin visita previa, navegador automatizado) sin concluir culpa.</span></li>
+    <li><span class="n">4</span><span><b>Instante exacto</b> en que el texto aparece completo en el formulario.</span></li>
+    <li><span class="n">5</span><span><b>Línea de tiempo real:</b> las anomalías (en rojo) aparecen en su posición temporal; se reproduce de 1× a 64×.</span></li>
+    <li><span class="n">6</span><span><b>Cita la evidencia:</b> cada paso conserva el seq y el hash de la cadena; el replay no reinterpreta los datos.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>El replay <b>reproduce paso a paso</b> lo que hizo el usuario a partir de la cadena de eventos: qué pantalla veía, qué acción ejecutó y cuánto tiempo pasó entre acciones. Un usuario legítimo se ve navegando varios minutos y escribiendo el texto poco a poco; en este caso la reseña se publica en 8 s y sin visitar el negocio.</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Sesión</td><td>ses_9a1758763c83…</td></tr>
+      <tr><td>Duración · pasos</td><td>45 s · 4</td></tr>
+      <tr><td>Anomalías detectadas</td><td>9</td></tr>
+      <tr><td>Texto · pulsaciones</td><td>157 car. · 0</td></tr>
+      <tr><td>Visita previa al negocio</td><td>No</td></tr>
+      <tr><td>Navegador automatizado</td><td>Sí (webdriver)</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill ok">Implementado</span><div class="bar"><span style="width:100%"></span></div><span>100 % · reproducibilidad del <span class="mono">replay_hash</span> cubierta por prueba unitaria.</span></div>
+</section>
+
+<!-- ============ AVANCE 8 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">Eje forense · replicación del comportamiento</div><h2>Replicación del patrón de comportamiento</h2></div><div class="av-num">08</div></div>
+  <div class="ann" data-mk='[[2.6,25.3],[2.6,37.3],[53.4,26.5],[76.4,27.3],[2.6,12.9],[2.6,80.2]]'><img src="../capturas/15-replicacion-patron-comportamiento.png"></div>
+  <div class="caption"><b>Figura 8.</b> Huella conductual de la cuenta y cuentas que replican el mismo patrón de movimientos.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Huella codificada:</b> <span class="mono">L F C O</span> = Login → Formulario → Publicar → Logout, sin navegación.</span></li>
+    <li><span class="n">2</span><span><b>Ritmo:</b> el 67 % de las acciones ocurren a menos de 10 s de la anterior.</span></li>
+    <li><span class="n">3</span><span><b>Similitud por cuenta:</b> la máxima es 0,93, con el desglose de secuencia, ritmo y texto.</span></li>
+    <li><span class="n">4</span><span><b>Infraestructura compartida:</b> dispositivo, red o negocio en común, con seudónimos.</span></li>
+    <li><span class="n">5</span><span><b>Conclusión prudente:</b> 8 réplicas son un “indicio de guion u operación coordinada”, no una prueba de culpa.</span></li>
+    <li><span class="n">6</span><span><b>Huella reproducible:</b> el <span class="mono">signature_hash</span> es igual para los mismos eventos.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>Cada cuenta tiene una <b>huella conductual</b> y el sistema la compara con las demás:</p>
+      <p class="mono" style="font-size:8pt">score = 0,40·secuencia (Levenshtein) + 0,25·ritmo + 0,15·composición + 0,20·texto</p>
+      <p>Si varias cuentas <b>replican</b> la misma huella, se demuestra que el comportamiento es reproducible y coordinado, aunque cada reseña parezca normal por separado.</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Huella de la cuenta</td><td>L F C O</td></tr>
+      <tr><td>Réplicas fuertes (≥ 0,80)</td><td>8 cuentas</td></tr>
+      <tr><td>Mayor similitud</td><td>0,93</td></tr>
+      <tr><td>Acciones a &lt; 10 s</td><td>67 %</td></tr>
+      <tr><td>Reseñas pegadas</td><td>100 %</td></tr>
+      <tr><td>Velocidad media</td><td>19,1 car/s</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill ok">Implementado</span><div class="bar"><span style="width:90%"></span></div><span>90 % · falta ajustar el umbral de 0,80 con datos reales para limitar los falsos positivos.</span></div>
+</section>
+
+<!-- ============ AVANCE 9 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">2.1.3 · Enfoque relacional</div><h2>Grafo de vínculos entre entidades</h2></div><div class="av-num">09</div></div>
+  <div class="ann" data-mk='[[16.4,22.4],[35.1,79.2],[45,80.2],[78.8,30.5],[17.2,31.4],[47.2,69.5]]'><img src="../capturas/09-grafo-vinculos-global.png"></div>
+  <div class="caption"><b>Figura 9.</b> Red de la actividad priorizada: cuentas, dispositivos y redes compartidos, negocios y textos casi idénticos (líneas rojas discontinuas).</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Dimensión de la red:</b> 24 cuentas, 3 dispositivos y 2 redes compartidos, 11 negocios y 63 vínculos de texto similar.</span></li>
+    <li><span class="n">2</span><span><b>Dispositivo compartido</b> (rombo morado): un mismo <span class="mono">dev_…</span> seudonimizado usado por varias cuentas; <span class="mono">dev_c3378a…</span> lo usan 4.</span></li>
+    <li><span class="n">3</span><span><b>Texto casi idéntico</b> entre cuentas distintas (similitud ≥ 0,82), en rojo discontinuo.</span></li>
+    <li><span class="n">4</span><span><b>Inspector de entidad:</b> al seleccionar un nodo muestra su seudónimo y sus vínculos, y abre el perfil, el replay o el caso.</span></li>
+    <li><span class="n">5</span><span><b>Filtros por tipo de entidad:</b> aíslan cuentas, dispositivos, redes, negocios o reseñas.</span></li>
+    <li><span class="n">6</span><span><b>Anillo de prioridad:</b> la cuenta tiene una alerta alta o crítica; el dibujo es determinista (semilla fija), así que la red se reproduce igual.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>El grafo une las cuentas con alertas altas o críticas con todo lo que comparten. Revela <b>campañas coordinadas</b> que el análisis de una reseña aislada no detecta. El agente de IA consulta el mismo grafo vía MCP (<span class="mono">get_entity_graph</span>).</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Cuentas en la red</td><td>24</td></tr>
+      <tr><td>Dispositivos · redes compartidos</td><td>3 · 2</td></tr>
+      <tr><td>Negocios · reseñas</td><td>11 · 36</td></tr>
+      <tr><td>Vínculos de texto similar</td><td>63</td></tr>
+      <tr><td>Cuentas en dev_c3378a…</td><td>4</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill ok">Implementado</span><div class="bar"><span style="width:100%"></span></div><span>100 % · disponible también como herramienta MCP para el agente investigador.</span></div>
+</section>
+
+<!-- ============ AVANCE 10 ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">6.2.7 · Fase 7 · IA potenciada por MCP</div><h2>Agente de IA vía MCP → revisión manual</h2></div><div class="av-num">10</div></div>
+  <div class="ann" data-mk='[[16.4,20.5],[18.6,47.7],[71.8,20.5],[71.8,64.1],[60.3,15],[16.4,36.2]]'><img src="../capturas/07-dictamen-ia-evidencia-citada.png"></div>
+  <div class="caption"><b>Figura 10.</b> Dictamen del agente de IA con evidencia citada y validación de las reglas R1–R10 del servidor MCP.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>Hipótesis, no conclusión:</b> la regla R5 prohíbe afirmar fraude o recomendar sanciones.</span></li>
+    <li><span class="n">2</span><span><b>Evidencia citada:</b> cada hallazgo cita eventos por seq, enlazados a su replay (R2).</span></li>
+    <li><span class="n">3</span><span><b>Reglas verificadas por el servidor:</b> evidencia real, proporcionalidad y confianza calibrada (R1–R10).</span></li>
+    <li><span class="n">4</span><span><b>Cuentas relacionadas:</b> cada una tiene su propia evidencia citada.</span></li>
+    <li><span class="n">5</span><span><b>Atribución del dictamen:</b> agente, proveedor, fecha y hash del dictamen.</span></li>
+    <li><span class="n">6</span><span><b>Hallazgos en varias dimensiones</b> (conductual, forense, relacional, textual): R3 y R6.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>Un agente investiga usando <b>solo herramientas MCP</b>: lee las reglas, reproduce sesiones, busca réplicas y consulta el grafo. El servidor <b>rechaza</b> el dictamen si la evidencia es inexistente o ajena (R2), si hay un solo hallazgo (R3), si la prioridad es desproporcionada (R4), si usa lenguaje sancionatorio (R5) o si la confianza no está calibrada (R6). Así la IA es potente, pero nunca decide sola.</p></div>
+    <div class="box"><h3>Avance interno · datos de prueba</h3><table class="kv">
+      <tr><td>Dictamen</td><td>inv_d1e1f06fd967</td></tr>
+      <tr><td>Hallazgos · dimensiones</td><td>5 · 4</td></tr>
+      <tr><td>Eventos citados verificados</td><td>8</td></tr>
+      <tr><td>Llamadas MCP del agente</td><td>16</td></tr>
+      <tr><td>Dictámenes (respaldados)</td><td>16 (1)</td></tr>
+      <tr><td>Rechazos de reglas probados</td><td>R2·R3·R4·R5·R6</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill prog">IA real pendiente</span><div class="bar"><span style="width:85%"></span></div><span>85 % · probado con el procedimiento determinista; con API key lo conduce Claude bajo las mismas reglas.</span></div>
+</section>
+
+<!-- ============ AVANCE 11 (1/2) ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">6.2.3 · Infraestructura y aislamiento de red</div><h2>Infraestructura en Railway con red interna</h2></div><div class="av-num">11</div></div>
+  <div class="ann" style="max-width:150mm;margin:0 auto" data-mk='[[8.5,13],[10,45.5],[8.5,59.5],[60,33]]'>
+    <img src="../capturas/56-railway-arquitectura-red-interna.png">
+    <svg class="ov" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker></defs>
+      <path d="M46.5,74 C52,72 53,55 57,50" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#ar)" vector-effect="non-scaling-stroke"/>
+      <path d="M57,34 C52,30 50,26 47,24" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#ar)" vector-effect="non-scaling-stroke"/>
+      <path d="M5.5,80 C1,70 1,35 5.5,28" fill="none" stroke="#7c3aed" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#ar)" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+  <div class="caption"><b>Figura 11.</b> Proyecto en Railway: PostgreSQL con volumen persistente y servicios <span class="mono">panel</span> y <span class="mono">mcp</span>. Las flechas moradas, superpuestas sobre la captura, indican las conexiones por la red privada.</div>
+  <div class="forensic"><h3>Cómo se evidencia el análisis forense</h3><ol>
+    <li><span class="n">1</span><span><b>PostgreSQL administrado (Online):</b> almacenará la cadena de eventos, análisis, dictámenes, auditoría MCP y custodia.</span></li>
+    <li><span class="n">2</span><span><b>Volumen persistente:</b> la evidencia sobrevive a reinicios y nuevos despliegues (preservación).</span></li>
+    <li><span class="n">3</span><span><b>Servicio panel:</b> único con dominio público (HTTPS); atiende la consola y el rastreador.</span></li>
+    <li><span class="n">4</span><span><b>Servicio mcp sin dominio público:</b> solo accesible por la red privada, así que la IA no tiene ninguna ruta alternativa a los datos.</span></li>
+  </ol></div>
+  <div class="cols">
+    <div class="box"><h3>Descripción</h3>
+      <p>La infraestructura separa los componentes con <b>red interna de Railway</b>: el panel llega al MCP por <span class="mono">mcp.railway.internal</span>, y los dos llegan a la base por <span class="mono">postgres.railway.internal:5432</span> con la variable de referencia <span class="mono">${{Postgres.DATABASE_URL}}</span>. La base de datos no se expone a Internet.</p>
+      <p>Esto lleva a la nube la frontera de control de la tesis (Tabla 16: mínimo privilegio y acceso controlado): incluso si el panel fuera comprometido, la IA solo consulta los datos a través del MCP auditado.</p></div>
+    <div class="box"><h3>Avance interno · estado actual</h3><table class="kv">
+      <tr><td>Proyecto Railway</td><td>Creado</td></tr>
+      <tr><td>PostgreSQL + volumen</td><td>Online</td></tr>
+      <tr><td>Servicio panel</td><td>Creado · sin desplegar</td></tr>
+      <tr><td>Servicio mcp</td><td>Creado · sin desplegar</td></tr>
+      <tr><td>Red privada</td><td>Disponible</td></tr>
+      <tr><td>Migración SQLite → PostgreSQL</td><td>Pendiente</td></tr>
+    </table></div>
+  </div>
+  <div class="status"><span class="pill prog">Aprovisionada</span><div class="bar"><span style="width:40%"></span></div><span>40 % · infraestructura creada; faltan la migración de datos y el despliegue de los dos servicios.</span></div>
+</section>
+
+<!-- ============ AVANCE 11 (2/2) ============ -->
+<section class="page">
+  <div class="av-head"><div><div class="eyebrow">Avance 11 · continuación</div><h2>Topología de red interna y configuración</h2></div><div class="av-num">11</div></div>
+  <div class="rail">
+    <div class="lbl">Proyecto Railway · red privada (*.railway.internal)</div>
+    <div class="arch">
+      <div class="node"><div class="t">panel · Next.js 16</div><div class="s">Consola forense, plataforma instrumentada, <span class="mono">/api/collect</span>, servicio analítico y agente investigador (clientes MCP). <b>Dominio público con HTTPS.</b></div></div>
+      <div class="node"><div class="t">mcp · servidor MCP</div><div class="s">Streamable HTTP, token Bearer por componente, alcances, reglas R1–R10, límite de tasa y auditoría. <b>Sin dominio público.</b></div></div>
+      <div class="node"><div class="t">Postgres + volumen</div><div class="s">Eventos encadenados, análisis, alertas, dictámenes, auditoría y custodia. La bóveda va en un esquema separado con rol restringido. <b>Sin acceso público.</b></div></div>
+    </div>
+    <div class="flow">Internet ──HTTPS──▶ panel.up.railway.app          (consola + rastreador)
+panel ──http://mcp.railway.internal:3333/mcp──▶ mcp       (Bearer + alcance · red privada)
+panel ──postgres.railway.internal:5432──▶ Postgres       (ingesta del rastreador · lectura del panel)
+mcp   ──postgres.railway.internal:5432──▶ Postgres       (recursos MCP de solo lectura + cola de revisión)
+agente IA (en panel) ──▶ mcp ──▶ API de IA                (solo texto con PII redactada)</div>
+  </div>
+  <table>
+    <thead><tr><th>Variable</th><th>Servicio</th><th>Valor / uso</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">DATABASE_URL</td><td>panel, mcp</td><td><span class="mono">${{Postgres.DATABASE_URL}}</span> (host interno)</td></tr>
+      <tr><td class="mono">MCP_URL</td><td>panel</td><td><span class="mono">http://mcp.railway.internal:3333/mcp</span></td></tr>
+      <tr><td class="mono">MCP_HOST · MCP_PORT</td><td>mcp</td><td><span class="mono">::</span> (escucha en la red privada) · <span class="mono">3333</span>; hosts permitidos: <span class="mono">mcp.railway.internal</span></td></tr>
+      <tr><td class="mono">MCP_TOKEN_ANALYZER · _FORENSIC · _INVESTIGATOR · _ASSISTANT</td><td>panel, mcp</td><td>Identidades técnicas con alcances (variables compartidas del proyecto)</td></tr>
+      <tr><td class="mono">PSEUDONYM_KEY · VAULT_KEY · SESSION_SECRET</td><td>panel, mcp</td><td>Seudonimización HMAC, bóveda AES‑256‑GCM y sesión del panel</td></tr>
+      <tr><td class="mono">ANTHROPIC_API_KEY · AI_MODEL</td><td>panel</td><td>IA vía API (opcional; sin clave se usa la heurística local)</td></tr>
+    </tbody>
+  </table>
+  <h3 style="font-size:10.5pt;margin:3mm 0 1.5mm">Lista de verificación del despliegue</h3>
+  <table>
+    <thead><tr><th>Tarea</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>Crear el proyecto, PostgreSQL con volumen persistente y los servicios panel y mcp</td><td><span class="pill ok">Hecho</span></td></tr>
+      <tr><td>Migrar la capa de datos de SQLite a PostgreSQL (tablas, triggers append‑only, consultas)</td><td><span class="pill plan">Pendiente</span></td></tr>
+      <tr><td>Configurar el MCP para la red privada (<span class="mono">::</span>, hosts permitidos) y desplegarlo sin dominio público</td><td><span class="pill plan">Pendiente</span></td></tr>
+      <tr><td>Desplegar el panel con dominio HTTPS y variables compartidas</td><td><span class="pill plan">Pendiente</span></td></tr>
+      <tr><td>Ejecutar el pipeline y las pruebas de seguridad contra el entorno Railway</td><td><span class="pill plan">Pendiente</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ RESULTADOS Y PENDIENTES ============ -->
+<section class="page">
+  <div class="eyebrow">Validación</div>
+  <h2 class="sec">Resultados consolidados de las pruebas</h2>
+  <table>
+    <thead><tr><th>Prueba</th><th>Resultado</th><th>Qué verifica</th></tr></thead>
+    <tbody>
+      <tr><td>Pruebas unitarias (<span class="mono">npm test</span>)</td><td class="num">16 / 16</td><td>Ejemplo de las Ecuaciones (5)–(6), integridad y append‑only, seudonimización, bóveda, PII, inyección, Tabla 22 y reproducibilidad del modelo, el perfil, el replay y la huella.</td></tr>
+      <tr><td>Controles MCP (<span class="mono">npm run test:security</span>)</td><td class="num">17 / 17</td><td>Sin token, token inválido, mínimo privilegio, inyección SQL, traversal y alcances, más el rechazo de dictámenes que violan R2, R3, R4, R5 y R6.</td></tr>
+      <tr><td>Escenarios de la Tabla 20</td><td class="num">12 escenarios</td><td>Coordinados, masivos, similares e inyección quedan en alta o crítica; los legítimos tienen IPR medio de 5,6 a 13,6; la alerta sin evidencia queda limitada a media.</td></tr>
+      <tr><td>Modelo lr‑v1 (test)</td><td class="num">F1 0,833 · AUC 0,896</td><td>Partición por grupos sin fuga; 1 falso positivo y 1 falso negativo en prueba.</td></tr>
+      <tr><td>Flujo de punta a punta</td><td class="num">OK</td><td>Reseña en la plataforma → rastreador → análisis vía MCP → alerta (IPR 91,8) → replay → dictamen → revisión.</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>Honestidad metodológica.</b> Las etiquetas provienen de escenarios sintéticos controlados (131 reseñas). Las métricas demuestran que el flujo es ejecutable, reproducible y trazable, pero no estiman el desempeño en producción. El IPR y el IRU priorizan la revisión humana; no confirman fraude.</div>
+  <h2 class="sec" style="margin-top:5mm">Pendientes y próximos pasos</h2>
+  <table>
+    <thead><tr><th>Pendiente</th><th>Avance</th><th>Acción prevista</th></tr></thead>
+    <tbody>
+      <tr><td>Migrar la capa de datos a PostgreSQL</td><td>2, 3, 11</td><td>Esquema, triggers append‑only y consultas en el Postgres de Railway.</td></tr>
+      <tr><td>Desplegar el servidor MCP en la red privada</td><td>4, 11</td><td>Servicio <span class="mono">mcp</span> sin dominio público, con tokens por componente.</td></tr>
+      <tr><td>Desplegar el panel con HTTPS</td><td>1, 2, 11</td><td>Servicio <span class="mono">panel</span> con dominio y rastreador en producción.</td></tr>
+      <tr><td>Activar y probar la IA real (API)</td><td>5, 10</td><td>Configurar la API key y comparar los dictámenes de Claude con los del procedimiento determinista.</td></tr>
+      <tr><td>Conjunto piloto revisado por personas</td><td>6, 8</td><td>Etiquetar casos reales, recalibrar (lr‑v2) y los umbrales, y validar los falsos positivos.</td></tr>
+      <tr><td>Redacción de los apartados 6.3–6.5</td><td>Todos</td><td>Incorporar estas figuras y resultados al documento final.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">Evidencias completas en el repositorio: <span class="mono">docs/capturas/</span>, <span class="mono">docs/resultados/</span> (logs, métricas JSON e informe forense en PDF) y <span class="mono">docs/GUIA-CAPTURAS-TESIS.md</span>.</p>
+</section>
+
+<script>
+  // Coloca los marcadores numerados sobre cada captura (posiciones medidas en el DOM de la aplicación)
+  document.querySelectorAll('.ann[data-mk]').forEach((fig) => {
+    JSON.parse(fig.dataset.mk).forEach((p, i) => {
+      if (!p) return;
+      const s = document.createElement('span');
+      s.className = 'mk'; s.textContent = i + 1;
+      s.style.left = Math.min(97, Math.max(2.4, p[0])) + '%';
+      s.style.top = Math.min(96, Math.max(3.5, p[1])) + '%';
+      fig.appendChild(s);
+    });
+  });
+</script>
+</body>
+</html>

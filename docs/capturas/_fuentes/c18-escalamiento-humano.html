@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/priority.ts — escalamiento humano con evidencia verificable, sin tocar el IPR</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/priority.ts — escalamiento humano con evidencia verificable, sin tocar el IPR</span></div><pre><span class="c"> 246</span>  <span class="k">export</span> <span class="k">async</span> <span class="k">function</span> escalateCase(input: { review_id: string; level: PriorityLevel; justification: string; evidence: EscalationEvidence[]; actor: string }) {
+<span class="c"> 247</span>    <span class="k">const</span> justification = input.justification.trim().slice(0, 2000);
+<span class="c"> 248</span>    <span class="k">if</span> (!ESCALATION_LEVELS.includes(input.level)) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Nivel de escalamiento no válido"</span>);
+<span class="c"> 249</span>    <span class="k">if</span> (justification.length &lt; 30) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"La justificación debe tener al menos 30 caracteres"</span>);
+<span class="c"> 250</span>    <span class="k">const</span> evidence = input.evidence.filter((e) =&gt; e.ref.trim() || e.note.trim()).slice(0, 20).map((e) =&gt; ({ kind: e.kind, ref: e.ref.trim().slice(0, 200), note: e.note.trim().slice(0, 500) }));
+<span class="c"> 251</span>    <span class="k">if</span> (!evidence.length) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Cite al menos una evidencia adicional (evento, caso, reseña, cuenta o evidencia externa)"</span>);
+<span class="c"> 252</span>  <span class="c">  // Las referencias internas deben existir</span>
+<span class="c"> 253</span>    <span class="k">for</span> (<span class="k">const</span> e <span class="k">of</span> evidence) {
+<span class="c"> 254</span>      <span class="k">const</span> ok = e.kind === <span class="s">"externa"</span> ? e.note.length &gt;= 10
+<span class="c"> 255</span>        : e.kind === <span class="s">"evento"</span> ? /^\d+$/.test(e.ref) &amp;&amp; !!(<span class="k">await</span> get(<span class="s">"SELECT 1 AS x FROM events WHERE seq=?"</span>, Number(e.ref)))
+<span class="c"> 256</span>        : e.kind === <span class="s">"caso"</span> ? !!(<span class="k">await</span> get(<span class="s">"SELECT 1 AS x FROM alerts WHERE case_id=?"</span>, e.ref))
+<span class="c"> 257</span>        : e.kind === <span class="s">"resena"</span> ? !!(<span class="k">await</span> get(<span class="s">"SELECT 1 AS x FROM reviews WHERE review_id=?"</span>, e.ref))
+<span class="c"> 258</span>        : !!(<span class="k">await</span> get(<span class="s">"SELECT 1 AS x FROM users WHERE user_hash=?"</span>, e.ref));
+<span class="c"> 259</span>      <span class="k">if</span> (!ok) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">`Evidencia no verificable: ${e.kind} ${e.ref || "(sin referencia)"}${e.kind === "externa" ? " — describa la evidencia externa (≥ 10 caracteres)" : ""}`</span>);
+<span class="c"> 260</span>    }
+<span class="c"> 261</span>    <span class="k">const</span> r = <span class="k">await</span> get&lt;{ review_id: string; user_hash: string; business_hash: string }&gt;(<span class="s">"SELECT review_id, user_hash, business_hash FROM reviews WHERE review_id=?"</span>, input.review_id);
+<span class="c"> 262</span>    <span class="k">if</span> (!r) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">"Reseña inexistente"</span>);
+<span class="c"> 263</span>    <span class="k">const</span> a = <span class="k">await</span> get&lt;{ analysis_id: string; case_id: string; ipr: number; priority_level: string; model_version: string }&gt;(
+<span class="c"> 264</span>      <span class="s">"SELECT analysis_id, case_id, ipr, priority_level, model_version FROM analyses WHERE review_id=? ORDER BY created_at DESC LIMIT 1"</span>, r.review_id);
+<span class="c"> 265</span>    <span class="k">const</span> caseId = a?.case_id ?? <span class="s">`CASE-${r.review_id.slice(4, 14).toUpperCase()}`</span>;
+<span class="c"> 266</span>    <span class="k">const</span> now = <span class="k">new</span> Date().toISOString();</pre></div></body></html>

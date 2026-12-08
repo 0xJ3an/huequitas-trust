@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/consistency.ts — clasificación de pares de reseñas de una cuenta sobre un negocio</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/consistency.ts — clasificación de pares de reseñas de una cuenta sobre un negocio</span></div><pre><span class="c">  57</span>  <span class="k">export</span> <span class="k">function</span> classifyPair(a: Pick&lt;Row, <span class="s">"text"</span> | <span class="s">"rating"</span> | <span class="s">"created_at"</span> | <span class="s">"status"</span> | <span class="s">"session_id"</span>&gt;, b: typeof a): { class: PairClass; reason: string; hours: number; sim: number; delta: number } {
+<span class="c">  58</span>    <span class="k">const</span> hours = hoursBetween(a.created_at, b.created_at);
+<span class="c">  59</span>    <span class="k">const</span> sim = cosineSimilarity(a.text, b.text);
+<span class="c">  60</span>    <span class="k">const</span> delta = Math.abs(a.rating - b.rating);
+<span class="c">  61</span>    <span class="k">const</span> revisit = REVISIT_RE.test(normalizeEc(b.text));
+<span class="c">  62</span>    <span class="k">const</span> dishesA = <span class="k">new</span> Set(analyzeEcuadorian(a.text).dishes), dishesB = analyzeEcuadorian(b.text).dishes;
+<span class="c">  63</span>    <span class="k">const</span> newDishes = dishesB.filter((d) =&gt; !dishesA.has(d));
+<span class="c">  64</span>    <span class="k">const</span> sameSession = !!a.session_id &amp;&amp; a.session_id === b.session_id;
+<span class="c">  65</span>    <span class="k">if</span> (hours &lt;= 0.05 &amp;&amp; sim &gt;= 0.8) <span class="k">return</span> { class: <span class="s">"doble_envio"</span>, reason: <span class="s">`Dos envíos casi idénticos con ${Math.round(hours * 3600)} s de diferencia${sameSession ? " en la misma sesión" : ""}: compatible con un doble clic o un reintento técnico.`</span>, hours, sim, delta };
+<span class="c">  66</span>    <span class="k">if</span> (sim &gt;= 0.9 &amp;&amp; hours &lt;= 24 * 7) <span class="k">return</span> { class: <span class="s">"duplicado"</span>, reason: <span class="s">`Texto prácticamente igual (similitud ${sim.toFixed(2)}) publicado de nuevo a las ${hours.toFixed(1)} h: duplicación de contenido.`</span>, hours, sim, delta };
+<span class="c">  67</span>    <span class="k">if</span> (hours &lt;= 0.5 &amp;&amp; (a.status === <span class="s">"deleted"</span> || b.status === <span class="s">"deleted"</span> || sim &gt;= 0.6)) <span class="k">return</span> { class: <span class="s">"error_corregido"</span>, reason: <span class="s">`Segunda reseña a los ${Math.round(hours * 60)} min${a.status === "deleted" ? " tras eliminar la primera" : ""}: parece una corrección de un error de redacción o calificación.`</span>, hours, sim, delta };
+<span class="c">  68</span>    <span class="k">if</span> (delta &gt;= 3 &amp;&amp; hours &lt; 24 * 7 &amp;&amp; !revisit) <span class="k">return</span> { class: <span class="s">"contradictorio"</span>, reason: <span class="s">`Pasa de ${a.rating}★ a ${b.rating}★ en ${hours.toFixed(1)} h sin mencionar una nueva visita.`</span>, hours, sim, delta };
+<span class="c">  69</span>    <span class="k">if</span> (hours &gt;= 20 &amp;&amp; sim &lt; 0.6 &amp;&amp; (revisit || newDishes.length || delta &lt;= 2))</pre></div></body></html>

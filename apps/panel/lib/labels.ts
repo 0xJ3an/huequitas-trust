@@ -1,0 +1,17 @@
+export const ACTION_TEXT: Record<string, string> = {
+  "auth.register": "Registro de cuenta",
+  "auth.login": "Inicio de sesión",
+  "auth.logout": "Cierre de sesión",
+  "page.view": "Vista de página",
+  search: "Búsqueda interna",
+  "business.view": "Visita a perfil de negocio",
+  "review.form_open": "Abre formulario de reseña",
+  "review.create": "Publicación de reseña",
+  "review.edit": "Edición de reseña",
+  "review.delete": "Eliminación de reseña",
+  "correlation.concentrated": "Actividad concentrada (correlación)",
+  "ai.alert": "Alerta del servicio analítico",
+  "ai.investigation": "Dictamen de IA vía MCP",
+  "human.review": "Revisión humana",
+  "evidence.preservation": "Preservación reforzada de evidencia",
+};

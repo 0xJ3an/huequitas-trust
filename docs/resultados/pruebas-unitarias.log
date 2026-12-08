@@ -1,0 +1,43 @@
+
+> huequitas-trust@1.0.0 test
+> node --test --import tsx packages/core/test/*.test.ts
+
+✔ español ecuatoriano: modismos, muletillas y diminutivos (12.7514ms)
+✔ validación de varias reseñas del mismo usuario sobre un negocio (7.5244ms)
+✔ contradicciones, cobertura de telemetría, prioridad versionada y escalamiento (134.3757ms)
+✔ Ecuación (5)–(6) de la tesis: z = 1,27 ⇒ p ≈ 0,781 ⇒ IPR ≈ 78,1 (prioridad alta) (1.9804ms)
+✔ Umbrales iniciales del apartado 6.1 (0.2186ms)
+✔ Seudonimización determinista y no reversible (2.4726ms)
+✔ Bóveda AES-256-GCM: cifra, descifra y detecta manipulación (3.7277ms)
+✔ Redacción de PII antes de enviar texto a la IA (0.4987ms)
+✔ Detección de inyección de instrucciones (OWASP LLM01) (4.3721ms)
+✔ Cadena de eventos: íntegra tras la ingesta y detecta alteraciones (103.7682ms)
+✔ Registro append-only: UPDATE/DELETE bloqueados por triggers (2.41ms)
+✔ Validación de evidencia por nivel (Tabla 22) (0.3083ms)
+✔ Rastreador: rechaza eventos fuera del catálogo o con campos inesperados (2.2856ms)
+✔ Perfil conductual reproducible: mismo conjunto de eventos ⇒ mismo profile_hash (19.3529ms)
+✔ Entrenamiento logístico reproducible (misma semilla ⇒ mismos coeficientes) (31.7847ms)
+✔ Informe con integridad verificable (85.6916ms)
+✔ Replay forense determinista: mismo registro ⇒ mismo replay_hash y anomalías (1.9711ms)
+✔ Huella conductual reproducible (1.2555ms)
+✔ Reglas MCP: un dictamen inválido no supera el esquema de reglas (3.5018ms)
+✔ Ec. (10) recorte C(a) y Ec. (11)–(12): 9 de 10 términos compartidos ⇒ similitud 0,90 (0.5063ms)
+✔ Ec. (13)–(14): s = −0,80 ⇒ x₂ = 0,80; 5★ con s = −0,60 ⇒ x₃ = 0,80 (0.1153ms)
+✔ Ec. (15)–(16): 3 días con D = 10 ⇒ 0,70; 8 publicaciones con Q = 10 ⇒ 0,80 (0.2011ms)
+✔ Ec. (17)–(18): a = 0,80, b = 1, c = 0,70 con pesos 0,40/0,30/0,30 ⇒ x₆ = 0,83 (0.1721ms)
+✔ Ec. (19)–(23): 13/20 ⇒ 0,65; S = 0,93; LFCO vs LFBO ⇒ 0,75; 7/10 fragmentos ⇒ 0,70 (0.6934ms)
+✔ Ec. (24)–(25): μ = 0,50, σ poblacional = 0,24495, x = 0,90 ⇒ x̃ ≈ 1,633 (0.4334ms)
+✔ Ec. (28)–(34): una iteración didáctica ⇒ β₀ = 0, β₁ = 0,05, pérdida 0,6931 → 0,6685 (0.375ms)
+✔ Ec. (37)–(39): z = 1,27 ⇒ p = 0,780743 ⇒ IPR 78,0743 (0.1992ms)
+✔ Ec. (40)–(43): VP 5, FN 1, FP 1, VN 15 ⇒ precisión = recall = F1 = 0,8333, exactitud 0,9091 (0.9494ms)
+✔ Ec. (44): nodo de Merkle h_ab = SHA-256(h_a ‖ h_b) (0.3075ms)
+✔ Valores faltantes: no se asumen cero; el modelo imputa la media (x̃ = 0) (0.3299ms)
+✔ Cuentas del panel: scrypt, política de contraseña, primer usuario administrador y pendientes (1263.8004ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2515.3157

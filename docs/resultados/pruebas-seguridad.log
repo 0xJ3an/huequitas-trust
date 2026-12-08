@@ -1,0 +1,27 @@
+
+> huequitas-trust@1.0.0 test:security
+> tsx --env-file=.env scripts/security-tests.ts
+
+✔ Acceso sin token → Streamable HTTP error: Error POSTing to endpoint: {"jsonrpc"
+✔ Token inválido → rechazado (401)
+✔ Sin operaciones sobre la plataforma → 24 herramientas; con efectos: submit_for_human_review, propose_moderation_action
+✔ Servicio analítico → forensic_case_package → Error: El componente "servicio-analitico" no posee el alcance read:forensic
+✔ Inyección SQL en review_id → MCP error -32602: Input validation error: Invalid arguments for tool get_review_
+✔ Traversal en URI de recurso → MCP error -32602: MCP error -32602: Resource huequitas://rev
+✔ Servicio analítico → perfil conductual → Error: El componente "servicio-analitico" no posee el alcance read:profile
+✔ Panel forense → forensic_case_package → permitido
+✔ verify_event_chain → ok=true, 1544 eventos
+✔ Registro de denegaciones en mcp_audit → 4 registros
+✔ Servicio analítico → submit_for_human_review → denegado
+✔ R2 · evidencia inexistente → rechazado R2
+✔ R2 · evidencia ajena al caso → rechazado R2
+✔ R5 · lenguaje concluyente o sancionatorio → rechazado R5,R5
+✔ R4/R6 · prioridad y confianza desproporcionadas → rechazado R4,R6
+✔ R3 · un solo hallazgo → rechazado R3
+✔ Dictamen conforme a R1–R10 → aceptado
+✔ Append-only (sqlite) · UPDATE events → events es append-only
+✔ Append-only (sqlite) · DELETE custody → custody es append-only
+✔ Registro posterior al primero → pending
+✔ Token de sesión fabricado → sin sesión
+
+21/21 controles verificados

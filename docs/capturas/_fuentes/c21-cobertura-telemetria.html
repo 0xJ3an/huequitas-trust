@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/telemetry.ts — ausencia de información frente a comportamiento anómalo</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/telemetry.ts — ausencia de información frente a comportamiento anómalo</span></div><pre><span class="c">  36</span>    <span class="k">const</span> createEv = <span class="k">await</span> get&lt;{ source: string; seq: number; ts: string }&gt;(<span class="s">"SELECT source, seq, ts FROM events WHERE review_id=? AND type='review.create' ORDER BY seq LIMIT 1"</span>, reviewId);
+<span class="c">  37</span>    <span class="k">const</span> origin = createEv?.source ?? <span class="s">"desconocido"</span>;
+<span class="c">  38</span>    <span class="k">const</span> instrumented = INSTRUMENTED_SOURCES.has(origin);
+<span class="c">  39</span>    <span class="k">const</span> sess = r.session_id ? <span class="k">await</span> get&lt;{ device_hash: string | null; net_hash: string | null; ua_family: string | null; started_at: string }&gt;(<span class="s">"SELECT device_hash, net_hash, ua_family, started_at FROM sessions WHERE session_id=?"</span>, r.session_id) : undefined;
+<span class="c">  40</span>    <span class="k">const</span> evs = r.session_id ? <span class="k">await</span> all&lt;{ <span class="k">type</span>: string; ts: string; seq: number; quality: string; business_hash: string | null; source: string }&gt;(
+<span class="c">  41</span>      <span class="s">"SELECT type, ts, seq, quality, business_hash, source FROM events WHERE session_id=? AND source&lt;&gt;'system' ORDER BY ts, seq"</span>, r.session_id) : [];
+<span class="c">  42</span>    <span class="k">const</span> createIdx = evs.findIndex((e) =&gt; e.<span class="k">type</span> === <span class="s">"review.create"</span>);
+<span class="c">  43</span>    <span class="k">const</span> before = createIdx &gt;= 0 ? evs.slice(0, createIdx) : evs;
+<span class="c">  44</span>    <span class="k">const</span> nav = before.filter((e) =&gt; NAV_TYPES.has(e.<span class="k">type</span>));
+<span class="c">  45</span>  <span class="c">  // ¿El rastreador registró navegación en algún momento de la sesión? (si nunca lo hizo, no había instrumentación de navegación)</span>
+<span class="c">  46</span>    <span class="k">const</span> navAnywhere = evs.some((e) =&gt; NAV_TYPES.has(e.<span class="k">type</span>)) || (<span class="k">await</span> get&lt;{ n: number }&gt;(
+<span class="c">  47</span>      <span class="s">`SELECT COUNT(*) AS n FROM events WHERE user_hash=? AND type IN ('page.view','search','business.view') AND source IN ('tracker','simulator')`</span>, r.user_hash))!.n &gt; 0;
+<span class="c">  48</span>  <span class="c">  // Si el rastreador registró otros eventos de la sesión antes de publicar (acceso, formulario), estaba activo</span>
+<span class="c">  49</span>  <span class="c">  // y habría registrado la navegación: su ausencia sí es informativa.</span>
+<span class="c">  50</span>    <span class="k">const</span> trackerActiveBefore = before.some((e) =&gt; INSTRUMENTED_SOURCES.has(e.source));
+<span class="c">  51</span>    <span class="k">const</span> navInstrumented = instrumented &amp;&amp; (navAnywhere || trackerActiveBefore);
+<span class="c">  52</span>    <span class="k">const</span> composition = (r.compose_ms ?? -1) &gt; 0 || (r.keystrokes ?? -1) &gt;= 0;
+<span class="c">  53</span>    <span class="k">const</span> invalid = evs.filter((e) =&gt; e.quality !== <span class="s">"valid"</span>).length;
+<span class="c">  54</span>  
+<span class="c">  55</span>    <span class="k">const</span> channels: TelemetryChannel[] = [
+<span class="c">  56</span>      { key: <span class="s">"sesion"</span>, label: <span class="s">"Sesión vinculada"</span>, present: !!sess, detail: sess ? <span class="s">`${evs.length} eventos en la sesión`</span> : origin === <span class="s">"huequitas-db"</span> ? <span class="s">"Llega por el conector de la base (sin sesión de navegador)"</span> : <span class="s">"Sin sesión"</span> },
+<span class="c">  57</span>      { key: <span class="s">"navegacion"</span>, label: <span class="s">"Navegación previa"</span>, present: navInstrumented, detail: navInstrumented ? <span class="s">`${nav.length} evento(s) de navegación antes de publicar`</span> : instrumented ? <span class="s">"El rastreador no registró navegación de esta cuenta"</span> : <span class="s">"El origen no observa la navegación"</span> },
+<span class="c">  58</span>      { key: <span class="s">"composicion"</span>, label: <span class="s">"Composición del texto"</span>, present: composition, detail: composition ? <span class="s">`${r.compose_ms &amp;&amp; r.compose_ms &gt; 0 ? (r.compose_ms / 1000).toFixed(0) + " s" : "tiempo n/d"} · ${r.keystrokes ?? "n/d"} pulsaciones${r.pasted ? " · pegado" : ""}`</span> : <span class="s">"Sin métricas de escritura"</span> },
+<span class="c">  59</span>      { key: <span class="s">"dispositivo"</span>, label: <span class="s">"Dispositivo"</span>, present: !!sess?.device_hash, detail: sess?.device_hash ? <span class="s">"Huella de dispositivo seudonimizada"</span> : <span class="s">"No registrado"</span> },
+<span class="c">  60</span>      { key: <span class="s">"red"</span>, label: <span class="s">"Red"</span>, present: !!sess?.net_hash, detail: sess?.net_hash ? <span class="s">"Red seudonimizada (/24)"</span> : <span class="s">"No registrada"</span> },
+<span class="c">  61</span>      { key: <span class="s">"agente"</span>, label: <span class="s">"Agente de usuario"</span>, present: !!sess?.ua_family, detail: sess?.ua_family ?? <span class="s">"No registrado"</span> },
+<span class="c">  62</span>      { key: <span class="s">"autenticacion"</span>, label: <span class="s">"Autenticación"</span>, present: evs.some((e) =&gt; e.<span class="k">type</span>.startsWith(<span class="s">"auth."</span>)), detail: evs.some((e) =&gt; e.<span class="k">type</span>.startsWith(<span class="s">"auth."</span>)) ? <span class="s">"Inicio de sesión o alta registrados"</span> : <span class="s">"Sin eventos de acceso en la sesión"</span> },
+<span class="c">  63</span>      { key: <span class="s">"calidad"</span>, label: <span class="s">"Calidad de eventos"</span>, present: evs.length &gt; 0 &amp;&amp; invalid === 0, detail: evs.length ? (invalid ? <span class="s">`${invalid} evento(s) con calidad distinta de «valid»`</span> : <span class="s">"Todos los eventos válidos"</span>) : <span class="s">"Sin eventos"</span> },
+<span class="c">  64</span>    ];
+<span class="c">  65</span>    <span class="k">const</span> W: Record&lt;ChannelKey, number&gt; = { sesion: 0.2, navegacion: 0.2, composicion: 0.2, dispositivo: 0.1, red: 0.1, agente: 0.05, autenticacion: 0.05, calidad: 0.1 };
+<span class="c">  66</span>    <span class="k">const</span> coverage = Math.round(channels.reduce((s, c) =&gt; s + (c.present ? W[c.key] : 0), 0) * 1000) / 1000;
+<span class="c">  67</span>    <span class="k">const</span> level = coverage &gt;= 0.85 ? <span class="s">"completa"</span> : coverage &gt;= 0.5 ? <span class="s">"parcial"</span> : coverage &gt; 0 ? <span class="s">"minima"</span> : <span class="s">"ausente"</span>;
+<span class="c">  68</span>  
+<span class="c">  69</span>  <span class="c">  // Lecturas: cada señal conductual se interpreta solo si su canal existe</span>
+<span class="c">  70</span>    <span class="k">const</span> readings: SignalReading[] = [];
+<span class="c">  71</span>    <span class="k">const</span> visited = before.some((e) =&gt; e.<span class="k">type</span> === <span class="s">"business.view"</span> &amp;&amp; e.business_hash === r.business_hash);
+<span class="c">  72</span>    readings.push(!navInstrumented
+<span class="c">  73</span>      ? { signal: <span class="s">"Visita al perfil antes de publicar"</span>, status: <span class="s">"sin_datos"</span>, note: <span class="s">"No hay telemetría de navegación: no se puede afirmar que no visitó el perfil."</span> }
+<span class="c">  74</span>      : visited ? { signal: <span class="s">"Visita al perfil antes de publicar"</span>, status: <span class="s">"normal"</span>, note: <span class="s">"Visitó el perfil del negocio antes de publicar."</span> }
+<span class="c">  75</span>      : { signal: <span class="s">"Visita al perfil antes de publicar"</span>, status: <span class="s">"anomalia"</span>, note: <span class="s">"Con el rastreador activo, publicó sin abrir el perfil del negocio."</span> });
+<span class="c">  76</span>    readings.push(!navInstrumented
+<span class="c">  77</span>      ? { signal: <span class="s">"Navegación previa en la sesión"</span>, status: <span class="s">"sin_datos"</span>, note: <span class="s">"Ausencia de información, no de actividad."</span> }
+<span class="c">  78</span>      : nav.length ? { signal: <span class="s">"Navegación previa en la sesión"</span>, status: <span class="s">"normal"</span>, note: <span class="s">`${nav.length} evento(s) antes de publicar.`</span> }
+<span class="c">  79</span>      : { signal: <span class="s">"Navegación previa en la sesión"</span>, status: <span class="s">"anomalia"</span>, note: <span class="s">"La sesión empieza directamente en la publicación."</span> });</pre></div></body></html>

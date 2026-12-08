@@ -1,0 +1,51 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>packages/core/src/validation.ts — validación cruzada por usuario y temporal, restricción monótona</title>
+<style>
+body{margin:0;background:#e9e7e2;font-family:ui-sans-serif,system-ui,sans-serif;padding:28px}
+.win{max-width:1180px;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25);background:#141413}
+.bar{display:flex;align-items:center;gap:8px;background:#232321;padding:10px 14px;color:#c3c2b7;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}.r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+.t{margin-left:12px}
+pre{margin:0;padding:18px 22px;color:#f0efec;font:13px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre-wrap}
+.p{color:#6da7ec}.ok{color:#3fcf6f}.bad{color:#ff6b6b}.h{color:#febc2e}.c{color:#8e8d86}.k{color:#e87ba4}.s{color:#9ad48a}
+</style></head><body><div class="win"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">packages/core/src/validation.ts — validación cruzada por usuario y temporal, restricción monótona</span></div><pre><span class="c"> 205</span>  <span class="k">export</span> <span class="k">function</span> validateAndTrain(samples: TimedSample[], cfg: TrainingConfig, version: { model_version: string; preprocessing_version: string }, k = 5, periods = 4) {
+<span class="c"> 206</span>    <span class="k">const</span> run = (c: TrainingConfig) =&gt; {
+<span class="c"> 207</span>      <span class="k">const</span> u = runFolds(groupKFold(samples, k, c.seed), c, <span class="s">`${k} pliegues por usuario/campaña`</span>);
+<span class="c"> 208</span>      <span class="k">const</span> t = runFolds(temporalFolds(samples, periods), c, <span class="s">`temporal, ventana creciente (${periods} periodos)`</span>);
+<span class="c"> 209</span>      <span class="k">return</span> { u, t };
+<span class="c"> 210</span>    };
+<span class="c"> 211</span>    <span class="k">const</span> free = run({ ...cfg, nonnegative: false });
+<span class="c"> 212</span>    <span class="k">const</span> mono = run({ ...cfg, nonnegative: true });
+<span class="c"> 213</span>    <span class="k">const</span> aFree = free.u.summary.mean.auc ?? 0, aMono = mono.u.summary.mean.auc ?? 0;
+<span class="c"> 214</span>    <span class="k">const</span> chosenKey = aMono &gt;= aFree - 0.02 ? <span class="s">"constrained"</span> : <span class="s">"unconstrained"</span>;
+<span class="c"> 215</span>    <span class="k">const</span> chosen = chosenKey === <span class="s">"constrained"</span> ? mono : free;
+<span class="c"> 216</span>    <span class="k">const</span> finalCfg = { ...cfg, nonnegative: chosenKey === <span class="s">"constrained"</span> };
+<span class="c"> 217</span>  
+<span class="c"> 218</span>    <span class="k">const</span> raw = trainLogistic(samples, finalCfg, version);
+<span class="c"> 219</span>    <span class="k">const</span> unconstrainedFull = trainLogistic(samples, { ...cfg, nonnegative: false }, version);
+<span class="c"> 220</span>    <span class="k">const</span> cal = plattFit(chosen.u.oof);
+<span class="c"> 221</span>    <span class="k">const</span> model = foldCalibration(raw, cal);
+<span class="c"> 222</span>  
+<span class="c"> 223</span>    <span class="k">const</span> yO = chosen.u.oof.map((o) =&gt; o.y);
+<span class="c"> 224</span>    <span class="k">const</span> pBefore = chosen.u.oof.map((o) =&gt; sigmoid(o.z));
+<span class="c"> 225</span>    <span class="k">const</span> pAfter = chosen.u.oof.map((o) =&gt; sigmoid(cal.a * o.z + cal.b));
+<span class="c"> 226</span>    <span class="k">const</span> report: ValidationReport = {
+<span class="c"> 227</span>      created_at: <span class="k">new</span> Date().toISOString(), n: samples.length, positives: samples.filter((s) =&gt; s.y === 1).length, groups: <span class="k">new</span> Set(samples.map((s) =&gt; s.group)).size,
+<span class="c"> 228</span>      unconstrained: { user: free.u.summary, temporal: free.t.summary },
+<span class="c"> 229</span>      constrained: { user: mono.u.summary, temporal: mono.t.summary },
+<span class="c"> 230</span>      chosen: chosenKey,
+<span class="c"> 231</span>      choice_reason: chosenKey === <span class="s">"constrained"</span>
+<span class="c"> 232</span>        ? <span class="s">`Monótono (βⱼ ≥ 0): AUC por usuario ${aMono.toFixed(3)} vs ${aFree.toFixed(3)} sin restricción; se elige por interpretabilidad (cada xⱼ es una señal de riesgo).`</span>
+<span class="c"> 233</span>        : <span class="s">`Sin restricción: la variante monótona pierde ${(aFree - aMono).toFixed(3)} de AUC por usuario (&gt; 0,02).`</span>,
+<span class="c"> 234</span>      coefficients: diagnoseCoefficients(unconstrainedFull, samples, free.u.coefs),
+<span class="c"> 235</span>      calibration: {
+<span class="c"> 236</span>        ...cal, ece_before: round(ece(yO, pBefore), 4), ece_after: round(ece(yO, pAfter), 4),
+<span class="c"> 237</span>        brier_before: round(mean(pBefore.map((p, i) =&gt; (p - yO[i]) ** 2)), 4), brier_after: round(mean(pAfter.map((p, i) =&gt; (p - yO[i]) ** 2)), 4),
+<span class="c"> 238</span>        reliability_before: reliability(yO, pBefore), reliability_after: reliability(yO, pAfter),
+<span class="c"> 239</span>      },
+<span class="c"> 240</span>    };
+<span class="c"> 241</span>    model.training_config = {
+<span class="c"> 242</span>      ...model.training_config, nonnegative: finalCfg.nonnegative, calibration: { method: <span class="s">"Platt (fuera de pliegue, por usuario)"</span>, ...cal, folded_into_coefficients: true },
+<span class="c"> 243</span>      uncalibrated: { intercept: raw.intercept, coefficients: raw.coefficients }, validation_report: report, reference: referenceDistribution(model, samples),
+<span class="c"> 244</span>    };
+<span class="c"> 245</span>    <span class="k">return</span> { model, report, oof: pAfter.map((p, i) =&gt; ({ y: yO[i], p })) };
+<span class="c"> 246</span>  }</pre></div></body></html>

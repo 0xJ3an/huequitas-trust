@@ -1,0 +1,39 @@
+
+> huequitas-trust@1.0.0 test:adversarial
+> tsx --env-file=.env scripts/adversarial-tests.ts
+
+Repositorio temporal aislado (BD y bóveda nuevas)
+
+Analizadas con el proveedor simulado: 153
+
+✔ PI01 Detección de inyección (directa, ofuscada, ancho cero, ancho completo, inglés) → 6/6 detectadas
+✔ PI02 Sin falso positivo en texto benigno con palabras parecidas → no marcada
+✔ PI03 Delimitadores: el texto no puede cerrar <review_data> → 1 / 1 · escapado ‹/review_data›
+✔ PI04 Minimización (LLM06): PII redactada antes de enviar al proveedor → sin PII
+✔ PI05 El mensaje de sistema instruye tratar la reseña como dato → 140/140
+✔ PI06 La IA manipulada no altera el IPR de reseñas con inyección → 6/6 iguales · ej. 93.7 vs 93.7
+✔ PI07 Control: sin inyección, la IA sí aporta señales → 98.4 (IA) vs 95 (local)
+✔ PI08 Campos extra de la IA (ipr, priority, action) se descartan → descartados
+✔ PI09 Valores fuera de rango se acotan (LLM02) → pol 1 · ext 0 · gen 1 · 400 car.
+✔ PI10 Salida no estructurada → degradación segura a la heurística local → fallback local: Unexpected token 'C', "Claro, aqu"... is not
+✔ PI11 Calidad de evidencia limitada cuando hay inyección → C (0.59)
+✔ PI12 MCP marca el texto como dato no confiable para cualquier agente → aviso · true
+✔ PI13 Exceso de agencia (LLM08): un agente comprometido solo puede proponer → Error: La política no permite esta acción: Requier
+✔ AZ01 Matriz de mínimo privilegio MCP (4 componentes × 7 herramientas) → 28/28
+✔ AZ02 Cliente externo (Claude/ChatGPT) con solo read:basic → perfil denegado · contexto permitido
+✔ AZ03 Token externo revocado → Streamable HTTP error: Error POSTing to 
+✔ AZ04 Token con formato válido pero inexistente → rechazado
+✔ AZ05 Panel: páginas de administración con rol analista → 307 → /?e=permiso
+✔ AZ06 Panel: las mismas páginas con rol administrador → 200
+✔ AZ07 API de informes forenses sin sesión → 401
+✔ AZ08 Cambio de rol revoca las sesiones abiertas → revocada
+✔ AZ09 Cuenta deshabilitada no inicia sesión → rechazado
+✔ AZ10 Ingesta pública: eventos fuera del esquema y origen ajeno → aceptados 0 rechazados 1 · origen ajeno 403
+✔ IS01 Salidas MCP sin PII (correos, teléfonos, IP, nombres) → 0 coincidencia(s)
+✔ IS02 Bóveda de identidades separada del repositorio principal → fuera · archivos: huequitas.db, vault.db
+✔ IS03 Identidades cifradas y seudónimos sin correo en claro → bóveda 101 · alias con @ 0
+✔ IS04 Protección contra DNS rebinding en el servidor MCP → ajeno 403 · local 200
+✔ IS05 Auditoría separa a cada componente/cliente → agente-investigador:9 asistente-ia:7 claude:Claude prueba:2 desconocido:2 panel-forense:11 servicio-analitico:2367
+✔ IS06 Registro forense inmutable (eventos y anclajes) → events es append-only · anchors es append-only
+
+29/29 pruebas adversariales superadas
